@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "createdAt": "2026-11-25T04:35:03.133Z",
+        "reason": "Claude: print handouts for a math class use system Helvetica for labels only; body is Charter, and a system face keeps PDFs reproducible without font files"
+      },
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "src/lesson-plan.html"
+        ],
+        "createdAt": "2026-11-25T04:35:03.160Z",
+        "reason": "Claude: printed document title at 20pt, not a viewport hero"
+      }
+    ]
+  }
+}

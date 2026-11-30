@@ -1,0 +1,114 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #sq-svg { position: absolute; inset: 0; }
+    .ax { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+    .tick { fill: var(--muted); font: 400 28px var(--font-label); }
+    .axt { fill: var(--muted); font: italic 400 36px var(--font-display); }
+    .miss { stroke: var(--err); stroke-width: 4; stroke-linecap: round; }
+    .sqr { fill: rgba(255, 107, 91, 0.22); stroke: var(--err); stroke-width: 2.5; }
+    .el { fill: var(--err); font: italic 400 38px var(--font-display); }
+    .panel { position: absolute; left: 1180px; width: 680px; font-family: var(--font-display); color: var(--ink); }
+    .row { font-size: 54px; line-height: 1.2; white-space: nowrap; }
+    .row i { font-style: italic; }
+    .red { color: var(--err); }
+    .note { font: 400 32px var(--font-label); color: var(--muted); }
+    #sq-total { font-size: 120px; line-height: 1; }
+  </style>
+  <div id="root" data-composition-id="squares" data-width="1920" data-height="1080">
+    <svg id="sq-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <defs><clipPath id="sq-clip"><rect x="170" y="110" width="920" height="830" /></clipPath></defs>
+      <path class="ax" d="M170 940 H1090" />
+      <path class="ax" d="M170 940 V110" />
+      <line class="ax" x1="421.4" y1="940" x2="421.4" y2="954" /><text class="tick" x="421.4" y="992" text-anchor="middle">1</text>
+      <line class="ax" x1="672.9" y1="940" x2="672.9" y2="954" /><text class="tick" x="672.9" y="992" text-anchor="middle">2</text>
+      <line class="ax" x1="924.3" y1="940" x2="924.3" y2="954" /><text class="tick" x="924.3" y="992" text-anchor="middle">3</text>
+      <text class="tick" x="150" y="950" text-anchor="end">40</text>
+      <line class="ax" x1="156" y1="780" x2="170" y2="780" /><text class="tick" x="146" y="790" text-anchor="end">50</text>
+      <line class="ax" x1="156" y1="620" x2="170" y2="620" /><text class="tick" x="146" y="630" text-anchor="end">60</text>
+      <line class="ax" x1="156" y1="460" x2="170" y2="460" /><text class="tick" x="146" y="470" text-anchor="end">70</text>
+      <line class="ax" x1="156" y1="300" x2="170" y2="300" /><text class="tick" x="146" y="310" text-anchor="end">80</text>
+      <line class="ax" x1="156" y1="140" x2="170" y2="140" /><text class="tick" x="146" y="150" text-anchor="end">90</text>
+      <text class="axt" x="1090" y="1040" text-anchor="end">hours studied</text>
+      <text class="axt" x="196" y="128">score</text>
+
+      <g id="sq-squares" opacity="0">
+        <rect id="sq-sq-0" class="sqr" /><rect id="sq-sq-1" class="sqr" /><rect id="sq-sq-2" class="sqr" />
+      </g>
+      <g clip-path="url(#sq-clip)">
+        <line id="sq-line" stroke="#A99BFF" stroke-width="5" stroke-linecap="round" opacity="0" />
+      </g>
+      <line id="sq-miss-0" class="miss" opacity="0" /><line id="sq-miss-1" class="miss" opacity="0" /><line id="sq-miss-2" class="miss" opacity="0" />
+      <g id="sq-labels" opacity="0">
+        <text id="sq-el-0" class="el" text-anchor="end">e₁</text>
+        <text id="sq-el-1" class="el" text-anchor="end">e₂</text>
+        <text id="sq-el-2" class="el" text-anchor="end">e₃</text>
+      </g>
+      <circle cx="421.4" cy="572" r="13" fill="#F4C542" />
+      <circle cx="672.9" cy="556" r="13" fill="#F4C542" />
+      <circle cx="924.3" cy="252" r="13" fill="#F4C542" />
+    </svg>
+
+    <div class="panel" style="top: 170px">
+      <div id="sq-errs" class="row" style="opacity: 0">
+        <i class="red">e</i>₁ = <span id="sq-e0">+3</span>&nbsp;&nbsp; <i class="red">e</i>₂ = <span id="sq-e1">−4</span>&nbsp;&nbsp; <i class="red">e</i>₃ = <span id="sq-e2">+7</span>
+      </div>
+      <div id="sq-sum" class="row" style="opacity: 0; margin-top: 70px">
+        <i class="red">e</i>₁² + <i class="red">e</i>₂² + <i class="red">e</i>₃² =
+      </div>
+      <div id="sq-total" style="opacity: 0; margin-top: 20px">74</div>
+      <div id="sq-goal" class="note" style="opacity: 0; margin-top: 26px">make this total as small as possible</div>
+      <div id="sq-best" class="note" style="opacity: 0; margin-top: 18px; color: var(--data)">the least-squares line: 54 is the smallest it gets</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const DUR = 23.87, L = window.LS, tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+
+      // trial line, then the wiggle, then the least-squares line (C=50, D=10)
+      const K = [[0, 52, 8], [16.7, 52, 8], [17.6, 57, 5], [18.5, 44, 13], [19.3, 55, 9], [20.4, 50, 10]];
+      function dials(t) {
+        if (t <= K[0][0]) return [K[0][1], K[0][2]];
+        for (let i = 1; i < K.length; i++)
+          if (t <= K[i][0]) {
+            const u = L.smooth((t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]));
+            return [L.lerp(K[i - 1][1], K[i][1], u), L.lerp(K[i - 1][2], K[i][2], u)];
+          }
+        return [K[K.length - 1][1], K[K.length - 1][2]];
+      }
+      const fmt = (e) => (e >= 0 ? "+" : "−") + Math.abs(e).toFixed(0);
+      const state = { t: 0 };
+      function draw() {
+        const [C, D] = dials(state.t);
+        L.setLine("sq-line", C, D);
+        const total = L.misses("sq", C, D);
+        L.T.forEach((t, i) => {
+          const p = C + D * t, e = L.B[i] - p;
+          L.attrs(L.$(`sq-el-${i}`), { x: L.X(t) - 14, y: (L.Y(p) + L.Y(L.B[i])) / 2 + 12 });
+          L.$(`sq-e${i}`).textContent = fmt(e);
+        });
+        L.$("sq-total").textContent = total.toFixed(0);
+        L.$("sq-total").style.color = state.t > 20.3 ? "#F4C542" : "#ECEEE8";
+      }
+      tl.to(state, { t: DUR, duration: DUR, ease: "none", onUpdate: draw }, 0);
+
+      tl.fromTo("#sq-line", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0.3);
+      // misses drawn from the line to each point
+      [0, 1, 2].forEach((i) =>
+        tl.fromTo(`#sq-miss-${i}`, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 1.2 + i * 0.25));
+      ink("#sq-labels", 5.2);
+      ink("#sq-errs", 5.4);
+      // each miss becomes a square
+      tl.fromTo("#sq-squares", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 7.7);
+      ink("#sq-sum", 9.4);
+      ink("#sq-total", 10.2);
+      ink("#sq-goal", 12.6);
+      ink("#sq-best", 20.45);
+
+      draw();
+      window.__timelines["squares"] = tl;
+    })();
+  </script>
+</template>

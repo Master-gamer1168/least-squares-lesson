@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Exit Ticket: Least Squares</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  @page { margin: 0.6in 0.7in; }
+  body { font-size: 11pt; }
+  .name { float: right; font: 10pt "Helvetica Neue", Arial, sans-serif; margin-top: 4pt; }
+  .q { display: grid; grid-template-columns: 1fr 1.75in; gap: 14pt; border-top: 1.5px solid var(--ink); padding: 8pt 0 6pt; break-inside: avoid; }
+  .q h2 { margin: 0 0 4pt; }
+  .pts { font: 600 8.5pt "Helvetica Neue", Arial, sans-serif; color: var(--muted); }
+  .ans { border: 1.5px solid var(--ink); border-radius: 6px; padding: 6pt 9pt; font: 8pt "Helvetica Neue", Arial, sans-serif; color: var(--muted); }
+  .opts { margin: 3pt 0 0; padding-left: 0; list-style: none; }
+  .opts li { margin-bottom: 3pt; }
+  .work { border: 1px dashed var(--line); border-radius: 5px; margin-top: 5pt; }
+  .rate span { display: inline-block; width: 16pt; height: 16pt; border: 1px solid var(--ink); border-radius: 50%; text-align: center; line-height: 15pt; margin-left: 5pt; font: 9pt "Helvetica Neue", Arial, sans-serif; }
+  .key { display: KEY_DISPLAY; color: var(--red); font-family: "Helvetica Neue", Arial, sans-serif; font-size: 9.5pt; }
+</style></head><body>
+
+<span class="name">Name ______________________</span>
+<h1>Exit Ticket · Least Squares</h1>
+<p class="sub">Individually, no notes, 3½ minutes. Put each final answer in its box on the right. &nbsp;/ 10</p>
+
+<div class="q">
+<div>
+<h2 class="h3">1. <span class="pts">2 pts</span></h2>
+<p>The system <i class="v">Ax</i> = <i class="v">b</i> has no solution, and <span class="xh">x</span> is its least-squares solution. Which statement is true?</p>
+<ul class="opts">
+<li>(A) &nbsp;<i class="v">A</i><span class="xh">x</span> = <i class="v">b</i>, apart from rounding.</li>
+<li>(B) &nbsp;<i class="v">A</i><span class="xh">x</span> is the vector in Col <i class="v">A</i> that is closest to <i class="v">b</i>.</li>
+<li>(C) &nbsp;<span class="xh">x</span> is the vector that is closest to <i class="v">b</i>.</li>
+<li>(D) &nbsp;<span class="xh">x</span> makes the sum of the entries of <i class="v">b</i> − <i class="v">A</i><span class="xh">x</span> as small as possible.</li>
+</ul>
+</div>
+<div><div class="ans" style="height:56pt">Letter<div class="key" style="font-size:20pt; font-weight:700">B</div></div></div>
+</div>
+
+<div class="q">
+<div>
+<h2 class="h3">2. <span class="pts">3 pts</span></h2>
+<p>A student fits a line <i class="v">y</i> = <i class="v">C</i> + <i class="v">Dt</i> to data at <i class="v">t</i> = 1, 2, 3 and gets the error vector <i class="v">e</i> = (2, −1, 1). Their errors look small. <b>Could this be the least-squares line?</b> Justify with one calculation.</p>
+<div class="work" style="height:66pt"><div class="key" style="padding:4pt 9pt">e · (1, 1, 1) = 2 − 1 + 1 = 2 ≠ 0 (also e · (1, 2, 3) = 3 ≠ 0). The least-squares error must be perpendicular to every column of A, so this is not the best line: a better one exists.</div></div>
+</div>
+<div><div class="ans" style="height:56pt">Yes / No<div class="key" style="font-size:20pt; font-weight:700">No</div></div></div>
+</div>
+
+<div class="q">
+<div>
+<h2 class="h3">3. <span class="pts">3 pts</span></h2>
+<p>Find the least-squares line <i class="v">y</i> = <i class="v">C</i> + <i class="v">Dt</i> for the points (−1, 1), (0, 2), (1, 6). Show AᵀA and Aᵀ<i class="v">b</i>.</p>
+<div class="work" style="height:112pt"><div class="key" style="padding:4pt 9pt">A = [1 −1; 1 0; 1 1], b = (1, 2, 6)<br>AᵀA = [3 0; 0 2] &nbsp; (1 pt)<br>Aᵀb = (1 + 2 + 6, −1 + 0 + 6) = (9, 5) &nbsp; (1 pt)<br>3C = 9 → C = 3; &nbsp; 2D = 5 → D = 2.5 &nbsp; (1 pt)<br>Check: e = (0.5, −1, 0.5); sum 0, e·t = −0.5 + 0.5 = 0 ✓</div></div>
+</div>
+<div><div class="ans" style="height:56pt">Line <i>y</i> =<div class="key" style="font-size:15pt; font-weight:700">3 + 2.5t</div></div></div>
+</div>
+
+<div class="q">
+<div>
+<h2 class="h3">4. <span class="pts">2 pts</span></h2>
+<p><b>True or false:</b> if <i class="v">Ax</i> = <i class="v">b</i> <i>does</i> have an exact solution, the least-squares method gives a different, approximate answer. Explain in one sentence.</p>
+<div class="work" style="height:50pt"><div class="key" style="padding:4pt 9pt">False. If b is in Col A, the closest point of Col A to b is b itself, so e = 0 and x̂ is the exact solution (1 pt for F, 1 pt for the reason).</div></div>
+</div>
+<div><div class="ans" style="height:56pt">T / F<div class="key" style="font-size:20pt; font-weight:700">F</div></div></div>
+</div>
+
+<div class="q" style="grid-template-columns: 1fr auto; align-items:center">
+<div><b>How confident do you feel about least squares right now?</b> <span class="small muted">(1 = lost, 4 = I could teach it)</span></div>
+<div class="rate"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+</div>
+</body></html>

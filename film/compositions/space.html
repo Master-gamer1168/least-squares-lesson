@@ -1,0 +1,143 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #sp-svg { position: absolute; inset: 0; }
+    .axis3 { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+    .axl { fill: var(--muted); font: 400 28px var(--font-label); }
+    .lab { font: italic 400 48px var(--font-display); }
+    .panel { position: absolute; left: 110px; width: 560px; font-family: var(--font-display); color: var(--ink); }
+    .vec { display: flex; align-items: center; gap: 22px; font-size: 54px; }
+    .vec i { font-style: italic; }
+    .col { border-left: 3px solid currentColor; border-right: 3px solid currentColor; border-radius: 6px;
+           padding: 4px 18px; display: flex; flex-direction: column; align-items: center; line-height: 1.12; }
+    .note { font: 400 30px var(--font-label); color: var(--muted); }
+  </style>
+  <div id="root" data-composition-id="space" data-width="1920" data-height="1080">
+    <svg id="sp-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <defs><clipPath id="sp-clip"><rect x="660" y="0" width="1260" height="1080" /></clipPath></defs>
+      <polygon id="sp-plane" fill="rgba(169,155,255,0.12)" stroke="#A99BFF" stroke-width="2" opacity="0" />
+      <path id="sp-grid" stroke="#A99BFF" stroke-width="1" fill="none" opacity="0" />
+      <g id="sp-axes" opacity="0" clip-path="url(#sp-clip)">
+        <line id="sp-ax-0" class="axis3" /><line id="sp-ax-1" class="axis3" /><line id="sp-ax-2" class="axis3" />
+        <text id="sp-axl-0" class="axl">1st score</text><text id="sp-axl-1" class="axl">2nd score</text><text id="sp-axl-2" class="axl">3rd score</text>
+      </g>
+      <g id="sp-dots" opacity="0">
+        <circle id="sp-dot-0" r="8" fill="#A99BFF" /><circle id="sp-dot-1" r="8" fill="#A99BFF" />
+        <circle id="sp-dot-2" r="8" fill="#A99BFF" /><circle id="sp-dot-3" r="8" fill="#A99BFF" />
+        <circle id="sp-dot-4" r="8" fill="#A99BFF" />
+      </g>
+      <g id="sp-q" opacity="0" clip-path="url(#sp-clip)">
+        <line id="sp-q-line" stroke="#A99BFF" stroke-width="6" stroke-linecap="round" /><polygon id="sp-q-head" fill="#A99BFF" />
+      </g>
+      <g id="sp-b" opacity="0" clip-path="url(#sp-clip)">
+        <line id="sp-b-line" stroke="#F4C542" stroke-width="6" stroke-linecap="round" /><polygon id="sp-b-head" fill="#F4C542" />
+      </g>
+      <polyline id="sp-ra" fill="none" stroke="#ECEEE8" stroke-width="3" opacity="0" />
+      <g id="sp-e" opacity="0">
+        <line id="sp-e-line" stroke="#FF6B5B" stroke-width="6" stroke-linecap="round" /><polygon id="sp-e-head" fill="#FF6B5B" />
+      </g>
+      <circle id="sp-qpt" r="10" fill="#ECEEE8" opacity="0" />
+      <text id="sp-lb-b" class="lab" fill="#F4C542" opacity="0">b</text>
+      <text id="sp-lb-e" class="lab" fill="#FF6B5B" opacity="0">e</text>
+      <text id="sp-lb-p" class="lab" fill="#ECEEE8" opacity="0" style="font-size: 40px">p, the shadow of b</text>
+      <text id="sp-lb-off" class="axl" fill="#F4C542" opacity="0" style="fill: #F4C542">b is not on the plane</text>
+    </svg>
+
+    <div class="panel" style="top: 150px">
+      <div id="sp-bvec" class="vec"><span><i>b</i> =</span>
+        <span class="col" style="color: var(--data)"><span id="sp-b0">63</span><span id="sp-b1">64</span><span id="sp-b2">83</span></span>
+        <span class="note">the three<br />scores</span></div>
+      <div id="sp-qvec" class="vec" style="opacity: 0; margin-top: 46px"><span style="font-size: 40px">prediction =</span>
+        <span class="col" style="color: var(--model)"><span id="sp-q0">60</span><span id="sp-q1">68</span><span id="sp-q2">76</span></span></div>
+      <div id="sp-qnote" class="note" style="opacity: 0; margin-top: 14px">from the line <i style="font-family: var(--font-display); font-size: 34px">C</i> = <span id="sp-c">52</span>, <i style="font-family: var(--font-display); font-size: 34px">D</i> = <span id="sp-d">8</span></div>
+      <div id="sp-evec" class="vec" style="opacity: 0; margin-top: 46px; font-size: 46px"><span><i style="color: var(--err)">e</i> = <i>b</i> − prediction</span></div>
+      <div id="sp-elen" class="note" style="opacity: 0; margin-top: 14px">length of <i style="font-family: var(--font-display); font-size: 34px; color: var(--err)">e</i> = <span id="sp-len" style="color: var(--ink)">8.60</span></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const DUR = 37.75, L = window.LS, tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+      const fade = (sel, t, to, d = 0.4) => tl.to(sel, { opacity: to, duration: d, ease: "power2.inOut" }, t);
+
+      const WIDE = { tgt: [33, 35, 42], s: 6.6, cx: 1150, cy: 600, h1: 75, h2: 25 };
+      const ZOOM = { tgt: L.add(L.P, L.mul(L.E, 0.5)), s: 42, cx: 1230, cy: 560, h1: 9, h2: 6.5 };
+      const OTHERS = [[45, 12], [58, 6], [40, 15], [62, 3], [50, 9]];
+      const Q = L.pred(52, 8);
+      const state = { t: 0 };
+
+      function draw() {
+        const t = state.t;
+        const z = L.seg(t, 18.3, 2.7);                                   // camera: wide → b's tip
+        const cam = {
+          tgt: [0, 1, 2].map((k) => L.lerp(WIDE.tgt[k], ZOOM.tgt[k], z)),
+          s: Math.exp(L.lerp(Math.log(WIDE.s), Math.log(ZOOM.s), z)),
+          cx: L.lerp(WIDE.cx, ZOOM.cx, z), cy: L.lerp(WIDE.cy, ZOOM.cy, z), phi: -0.42 + 0.0075 * t,   // slow orbit, under 0.5° a second
+        };
+        const pr = L.projector(cam), O = pr([0, 0, 0]);
+        L.floor("sp", pr, cam.tgt, L.lerp(WIDE.h1, ZOOM.h1, z), L.lerp(WIDE.h2, ZOOM.h2, z));
+        [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach((d, i) => {
+          const tip = pr(L.mul(d, 95));
+          L.attrs(L.$(`sp-ax-${i}`), { x1: O[0], y1: O[1], x2: tip[0], y2: tip[1] });
+          const lt = pr(L.mul(d, 62)); L.attrs(L.$(`sp-axl-${i}`), { x: lt[0] + 12, y: lt[1] - 10 });
+        });
+        OTHERS.forEach(([C, D], i) => { const p = pr(L.pred(C, D)); L.attrs(L.$(`sp-dot-${i}`), { cx: p[0], cy: p[1] }); });
+
+        // b grows from the origin; the prediction arrow likewise
+        const gb = L.seg(t, 4.9, 0.9), gq = L.seg(t, 12.5, 0.9);
+        const bTip = pr(L.mul(L.Bv, Math.max(gb, 0.001)));
+        L.arrow("sp-b", O, bTip, L.lerp(18, 30, z));
+        // the prediction slides to the shadow p on "drop straight down"
+        const slide = L.seg(t, 29.5, 2.4);
+        const q = [0, 1, 2].map((k) => L.lerp(Q[k], L.P[k], slide));
+        L.arrow("sp-q", O, pr(L.mul(q, Math.max(gq, 0.001))), L.lerp(18, 30, z));
+        const qs = pr(q), bs = pr(L.Bv);
+        L.attrs(L.$("sp-qpt"), { cx: qs[0], cy: qs[1] });
+        L.arrow("sp-e", qs, bs, 28);
+        L.rightAngle("sp-ra", pr, 22 / cam.s);
+        L.attrs(L.$("sp-lb-b"), { x: bs[0] + 18, y: bs[1] - 14 });
+        L.attrs(L.$("sp-lb-e"), { x: (qs[0] + bs[0]) / 2 + 20, y: (qs[1] + bs[1]) / 2 + 6 });
+        const ps = pr(L.P);
+        L.attrs(L.$("sp-lb-p"), { x: ps[0] + 26, y: ps[1] + 58 });
+        L.attrs(L.$("sp-lb-off"), { x: bs[0] + 26, y: bs[1] + 34 });
+        // live readouts
+        q.forEach((v, k) => (L.$(`sp-q${k}`).textContent = v.toFixed(0)));
+        const C = L.lerp(52, 50, slide), D = L.lerp(8, 10, slide);
+        L.$("sp-c").textContent = C.toFixed(0); L.$("sp-d").textContent = D.toFixed(0);
+        L.$("sp-len").textContent = Math.hypot(...L.sub(L.Bv, q)).toFixed(2);
+      }
+      tl.to(state, { t: DUR, duration: DUR, ease: "none", onUpdate: draw }, 0);
+
+      // the scores stack into one arrow
+      fade("#sp-b", 4.85, 1, 0.2);
+      ink("#sp-lb-b", 5.7);
+      fade("#sp-axes", 6.3, 1, 0.6);
+      // a line's three predictions: another arrow; all of them lie on one plane
+      ink("#sp-qvec", 10.5);
+      ink("#sp-qnote", 10.9);
+      fade("#sp-q", 12.45, 1, 0.2);
+      fade("#sp-dots", 14.6, 1, 0.8);
+      fade("#sp-plane", 16.6, 1, 0.8);
+      fade("#sp-grid", 16.8, 0.35, 0.8);
+      // zoom in: b sticks out of the plane
+      fade("#sp-dots", 18.2, 0, 0.4);
+      fade("#sp-axes", 18.2, 0, 0.6);
+      ink("#sp-lb-off", 21.1, 0.3);
+      // the error, then the drop straight down
+      fade("#sp-lb-off", 25.4, 0, 0.25);
+      fade("#sp-e", 25.7, 1, 0.3);
+      fade("#sp-qpt", 25.7, 1, 0.3);
+      ink("#sp-lb-e", 26.0);
+      ink("#sp-evec", 26.2);
+      ink("#sp-elen", 26.6);
+      tl.fromTo("#sp-ra", { opacity: 0, scale: 1.8, transformOrigin: "50% 50%" },
+                { opacity: 1, scale: 1, duration: 0.18, ease: "power4.in" }, 31.85);
+      ink("#sp-lb-p", 32.8, 0.3);
+      tl.to("#sp-len", { color: "#F4C542", duration: 0.2 }, 32.0);
+
+      draw();
+      window.__timelines["space"] = tl;
+    })();
+  </script>
+</template>

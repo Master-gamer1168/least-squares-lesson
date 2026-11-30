@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/data.js"></script>
+    <script src="assets/cls.js"></script>
+    <style>
+      :root {
+        --ground: #171a1f; --ink: #eceee8; --muted: #8a9099;
+        --data: #f4c542; --err: #ff6b5b; --model: #a99bff;
+        --hours: #8fd17e; --problems: #5ec8e8; --days: #f29e4c; --sleep: #e88bc4;
+        --font-display: "EB Garamond", serif; --font-label: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { width: 100%; height: 100%; position: relative; font-family: var(--font-display); color: var(--ink); }
+      #board {
+        position: absolute; inset: 0; opacity: 0.04;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>");
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="154.84" data-width="1920" data-height="1080">
+      <div id="board"></div>
+
+      <div id="intro" data-composition-id="intro" data-composition-src="compositions/intro.html"
+           data-start="0" data-duration="15.03" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="survey" data-composition-id="survey" data-composition-src="compositions/survey.html"
+           data-start="15.03" data-duration="27.42" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="single" data-composition-id="single" data-composition-src="compositions/single.html"
+           data-start="42.45" data-duration="23.27" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="curve" data-composition-id="curve" data-composition-src="compositions/curve.html"
+           data-start="65.72" data-duration="24.82" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="multi" data-composition-id="multi" data-composition-src="compositions/multi.html"
+           data-start="90.54" data-duration="26.03" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="caution" data-composition-id="caution" data-composition-src="compositions/caution.html"
+           data-start="116.57" data-duration="26.07" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="outro" data-composition-id="outro" data-composition-src="compositions/outro.html"
+           data-start="142.64" data-duration="12.2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+
+      <!-- narration: Voicebox "Michael" (tools/voice.py) -->
+      <audio id="vo-intro" class="clip" src="assets/voice/intro.wav" data-start="0" data-duration="14.12" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo-survey" class="clip" src="assets/voice/survey.wav" data-start="15.03" data-duration="26.52" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo-single" class="clip" src="assets/voice/single.wav" data-start="42.45" data-duration="22.38" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo-curve" class="clip" src="assets/voice/curve.wav" data-start="65.72" data-duration="23.93" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo-multi" class="clip" src="assets/voice/multi.wav" data-start="90.54" data-duration="25.12" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo-caution" class="clip" src="assets/voice/caution.wav" data-start="116.57" data-duration="25.18" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo-outro" class="clip" src="assets/voice/outro.wav" data-start="142.64" data-duration="11.3" data-track-index="2" data-volume="1"></audio>
+
+      <!-- effects, each placed so its measured peak lands one frame after its picture -->
+      <audio id="sfx-burst" class="clip" src="assets/sfx/pop.mp3" data-start="4.1" data-duration="0.72" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx-whoosh-1" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="65.59" data-duration="0.57" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx-impact" class="clip" src="assets/sfx/impact-bass-2.mp3" data-start="106.1" data-duration="2.5" data-track-index="3" data-volume="0.3"></audio>
+      <audio id="sfx-whoosh-2" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="116.44" data-duration="0.57" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx-outlier" class="clip" src="assets/sfx/pop.mp3" data-start="121.98" data-duration="0.72" data-track-index="3" data-volume="0.35"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

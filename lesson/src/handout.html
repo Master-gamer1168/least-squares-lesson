@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Least Squares Notesheet</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  @page { margin: 0.6in 0.7in; }
+  body { font-size: 10.5pt; }
+  h1 { font-size: 17pt; }
+  h2 { margin-top: 11pt; font-size: 12pt; }
+  .name { float: right; font: 10pt "Helvetica Neue", Arial, sans-serif; margin-top: 4pt; }
+  .log td, .log th { text-align: center; height: 19pt; }
+  .rate span { display: inline-block; width: 15pt; height: 15pt; border: 1px solid var(--ink); border-radius: 50%; text-align: center; line-height: 14pt; margin-left: 4pt; font: 8.5pt "Helvetica Neue", Arial, sans-serif; }
+  .space { height: 80pt; border: 1px dashed var(--line); border-radius: 5px; margin: 4pt 0 6pt; }
+  .fig { width: 100%; }
+  .lines .bl.full { margin-top: 14pt; }
+  .apps td { height: 20pt; vertical-align: middle; }
+</style></head><body>
+
+<span class="name">Name ______________________</span>
+<h1>Least Squares</h1>
+<p class="sub">What is the “best” solution to a system that has no solution? · Lay §6.5–6.6</p>
+
+<h2>Part 1 · The problem</h2>
+<div class="cols wide-left">
+<div>
+<p>Three classmates studied 1, 2 and 3 hours and scored 63, 64 and 83. We want a line <i class="v">y</i> = <i class="v">C</i> + <i class="v">Dt</i> through all three points.</p>
+<p><i class="v">C</i> + <span class="bl"></span> <i class="v">D</i> = 63<br><i class="v">C</i> + <span class="bl"></span> <i class="v">D</i> = 64<br><i class="v">C</i> + <span class="bl"></span> <i class="v">D</i> = 83</p>
+<p class="eq" style="text-align:left"><i class="v">A</i> = <span class="mat c2"><span class="bl"></span><span class="bl"></span><span class="bl"></span><span class="bl"></span><span class="bl"></span><span class="bl"></span></span>
+&nbsp;<i class="v">x</i> = <span class="mat c1"><span class="bl"></span><span class="bl"></span></span>
+&nbsp;<i class="v">b</i> = <span class="mat c1"><span class="bl"></span><span class="bl"></span><span class="bl"></span></span></p>
+<p>Why is there no solution? <span class="bl xw"></span></p>
+<p><span class="bl xw" style="min-width:100%"></span></p>
+</div>
+<div><img class="fig" src="../figs/data.svg" alt="Three points (1,63), (2,64), (3,83)"><p class="small muted" style="text-align:center">Sketch your best-guess line.</p></div>
+</div>
+
+<h2>Part 2 · What should “best” mean?</h2>
+<p>Our class's ideas: <span class="bl xw" style="min-width:76%"></span></p>
+<div class="box">
+<p><b>Residual (error) vector:</b> &nbsp; <i class="v">e</i> = <span class="bl w"></span> &nbsp;&nbsp; (each entry = actual score − predicted score)</p>
+<p style="margin:0"><b>Least-squares solution:</b> &nbsp; <span class="xh">x</span> is the <i class="v">x</i> that makes &nbsp;<span class="bl w"></span> = <i class="v">e</i>₁² + <i class="v">e</i>₂² + <i class="v">e</i>₃² &nbsp;as small as possible.</p>
+</div>
+<p>Why not just add up the errors? <span class="bl xw" style="min-width:62%"></span></p>
+
+<h2>Part 3 · Desmos: Beat the Line</h2>
+<p>Drag <i class="v">C</i> and <i class="v">D</i> to make <i class="v">S</i> (the total squared error) as small as you can. Log your tries.</p>
+<table class="log">
+<tr><th>Try</th><th><i class="v">C</i></th><th><i class="v">D</i></th><th><i class="v">S</i></th><th>check 1: <i class="v">e</i> · <b>1</b></th><th>check 2: <i class="v">e</i> · <i class="v">t</i></th></tr>
+<tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><b>Our best</b></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<p>Lowest <i class="v">S</i> in the whole class: <span class="bl"></span> &nbsp;&nbsp; At that line, check 1 = <span class="bl"></span> and check 2 = <span class="bl"></span>.</p>
+<p>The vectors <b>1</b> = (1, 1, 1) and <i class="v">t</i> = (1, 2, 3) are the <span class="bl w"></span> of <i class="v">A</i>. So at the best line, the error <i class="v">e</i> is <span class="bl w"></span> to them.</p>
+
+<!-- ================= page 2 ================= -->
+<h2 class="page-break" style="margin-top:0">Part 4 · From discovery to theorem</h2>
+<div class="cols">
+<div><img class="fig" style="max-height:150pt; object-fit:contain" src="../figs/projection.svg" alt="b, its projection p = A x-hat onto the plane Col A, and the perpendicular error e"></div>
+<div>
+<p>Every <i class="v">Ax</i> lies in <span class="bl w"></span>. The closest one to <i class="v">b</i> is the foot of the perpendicular, <i class="v">p</i> = <i class="v">A</i><span class="xh">x</span>.</p>
+<p><i class="v">e</i> ⟂ every column of <i class="v">A</i> &nbsp;means&nbsp; Aᵀ<i class="v">e</i> = <span class="bl"></span></p>
+<p>Substitute <i class="v">e</i> = <i class="v">b</i> − <i class="v">A</i><span class="xh">x</span>: &nbsp;<span class="bl w"></span> = 0</p>
+<p><b>Normal equations:</b> &nbsp;<span class="bl xw" style="min-width:9em"></span></p>
+<div class="box" style="margin-bottom:0"><p style="margin:0"><b>Theorem.</b> If the columns of <i class="v">A</i> are independent, AᵀA is <span class="bl w"></span> and <span class="xh">x</span> = <span class="bl w"></span>.</p></div>
+</div>
+</div>
+
+<h3>Worked example: our three classmates</h3>
+<p class="eq" style="text-align:left">AᵀA = <span class="mat c2"><span class="bl"></span><span class="bl"></span><span class="bl"></span><span class="bl"></span></span>
+&nbsp;&nbsp; Aᵀ<i class="v">b</i> = <span class="mat c1"><span class="bl"></span><span class="bl"></span></span>
+&nbsp;&nbsp; → &nbsp; <i class="v">C</i> = <span class="bl"></span>, &nbsp;<i class="v">D</i> = <span class="bl"></span></p>
+<p>Best line: <i class="v">y</i> = <span class="bl w"></span> &nbsp;&nbsp;
+Errors <i class="v">e</i> = ( <span class="bl"></span>, <span class="bl"></span>, <span class="bl"></span> ) &nbsp;&nbsp; <i class="v">S</i> = <span class="bl"></span> </p>
+
+<h2>Part 5 · Your turn (pairs)</h2>
+<p>Find the least-squares line <i class="v">y</i> = <i class="v">C</i> + <i class="v">Dt</i> for (0, 6), (1, 0), (2, 0). Then check that <i class="v">e</i> ⟂ both columns of <i class="v">A</i>.</p>
+<div class="space"></div>
+<p><b>Challenge:</b> add a <i class="v">t</i>² column to fit a parabola. What is <i class="v">e</i> now, and why? <span class="bl xw" style="min-width:36%"></span></p>
+
+
+<h2>Part 6 · Same method, different A</h2>
+<p class="small" style="margin-bottom:3pt">Least squares works for any model that is linear in its unknowns. For each situation, write the columns of <i class="v">A</i>.</p>
+<table class="small apps">
+<tr><th style="width:44%">Situation</th><th style="width:28%">Model</th><th>Columns of <i class="v">A</i></th></tr>
+<tr><td>1. A thrown ball: height <i class="v">h</i> at several times <i class="v">t</i></td><td><i class="v">h</i> ≈ <i class="v">C</i> + <i class="v">Dt</i> + <i class="v">Et</i>²</td><td></td></tr>
+<tr><td>2. Quiz score from problems <i class="v">p</i> and days <i class="v">d</i></td><td>score ≈ <i class="v">C</i> + <i class="v">Dp</i> + <i class="v">Ed</i></td><td></td></tr>
+<tr><td>3. Exponential growth (bacteria, app users)</td><td><i class="v">y</i> ≈ <i class="v">C</i>e<sup><i class="v">kt</i></sup> &nbsp;(hint: take ln)</td><td></td></tr>
+</table>
+
+<h2>Self-check <span class="small muted" style="font-weight:400">· circle one: 1 = not yet, 4 = I could teach it</span></h2>
+<table class="small" style="margin-bottom:4pt"><tr>
+<td>Why <i class="v">Ax</i> = <i class="v">b</i> can fail, and what least squares minimizes<div class="rate" style="margin-top:3pt"><span>1</span><span>2</span><span>3</span><span>4</span></div></td>
+<td>Testing a fit with Aᵀ(<i class="v">b</i> − <i class="v">A</i><span class="xh">x</span>) = 0<div class="rate" style="margin-top:3pt"><span>1</span><span>2</span><span>3</span><span>4</span></div></td>
+<td>Solving the normal equations for a best-fit line<div class="rate" style="margin-top:3pt"><span>1</span><span>2</span><span>3</span><span>4</span></div></td>
+<td>Choosing the columns of <i class="v">A</i> for a new model<div class="rate" style="margin-top:3pt"><span>1</span><span>2</span><span>3</span><span>4</span></div></td>
+</tr></table>
+<p>One question I still have: <span class="bl xw" style="min-width:72%"></span></p>
+</body></html>

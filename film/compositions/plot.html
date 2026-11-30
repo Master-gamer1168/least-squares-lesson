@@ -1,0 +1,157 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #plot-svg { position: absolute; inset: 0; }
+    .ax { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+    .tick { fill: var(--muted); font: 400 28px var(--font-label); }
+    .axt { fill: var(--muted); font: italic 400 36px var(--font-display); }
+    .dot { fill: var(--data); }
+    .ptl { fill: var(--data); font: 400 34px var(--font-display); }
+    .panel { position: absolute; left: 1180px; width: 640px; font-family: var(--font-display); color: var(--ink); }
+    .dial { font-size: 60px; line-height: 1; }
+    .dial i { font-style: italic; }
+    .dial small { display: block; font: 400 30px var(--font-label); color: var(--muted); margin-top: 10px; }
+    .eq { font-size: 64px; line-height: 1; white-space: nowrap; }
+    .eq i { font-style: italic; }
+    .eq .s { color: var(--data); }
+    .note { font: 400 32px var(--font-label); color: var(--muted); }
+    #plot-stamp { color: var(--err); border: 5px solid var(--err); border-radius: 10px; padding: 8px 28px;
+                  font: 700 56px var(--font-label); letter-spacing: 0.04em; display: inline-block; }
+    .q { font-size: 72px; line-height: 1.15; }
+    .q b { color: var(--data); font-weight: 400; }
+  </style>
+  <div id="root" data-composition-id="plot" data-width="1920" data-height="1080">
+    <svg id="plot-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <defs><clipPath id="plot-clip"><rect x="170" y="110" width="920" height="830" /></clipPath></defs>
+      <!-- axes (already drawn at frame 0: the thumbnail) -->
+      <path id="plot-xaxis" class="ax" d="M170 940 H1090" />
+      <path id="plot-yaxis" class="ax" d="M170 940 V110" />
+      <g id="plot-ticks">
+        <line class="ax" x1="421.4" y1="940" x2="421.4" y2="954" /><text class="tick" x="421.4" y="992" text-anchor="middle">1</text>
+        <line class="ax" x1="672.9" y1="940" x2="672.9" y2="954" /><text class="tick" x="672.9" y="992" text-anchor="middle">2</text>
+        <line class="ax" x1="924.3" y1="940" x2="924.3" y2="954" /><text class="tick" x="924.3" y="992" text-anchor="middle">3</text>
+        <text class="tick" x="150" y="950" text-anchor="end">40</text>
+        <line class="ax" x1="156" y1="780" x2="170" y2="780" /><text class="tick" x="146" y="790" text-anchor="end">50</text>
+        <line class="ax" x1="156" y1="620" x2="170" y2="620" /><text class="tick" x="146" y="630" text-anchor="end">60</text>
+        <line class="ax" x1="156" y1="460" x2="170" y2="460" /><text class="tick" x="146" y="470" text-anchor="end">70</text>
+        <line class="ax" x1="156" y1="300" x2="170" y2="300" /><text class="tick" x="146" y="310" text-anchor="end">80</text>
+        <line class="ax" x1="156" y1="140" x2="170" y2="140" /><text class="tick" x="146" y="150" text-anchor="end">90</text>
+        <text class="axt" x="1090" y="1040" text-anchor="end">hours studied</text>
+        <text class="axt" x="196" y="128">score</text>
+      </g>
+      <g clip-path="url(#plot-clip)">
+        <line id="plot-line" x1="0" y1="0" x2="0" y2="0" stroke="#A99BFF" stroke-width="5" stroke-linecap="round" opacity="0" />
+      </g>
+      <circle id="plot-ring" cx="421.4" cy="572" r="30" fill="none" stroke="#F4C542" stroke-width="3" opacity="0" />
+      <circle id="plot-dot-0" class="dot" cx="421.4" cy="572" r="13" opacity="0" />
+      <circle id="plot-dot-1" class="dot" cx="672.9" cy="556" r="13" opacity="0" />
+      <circle id="plot-dot-2" class="dot" cx="924.3" cy="252" r="13" opacity="0" />
+      <text id="plot-lab-0" class="ptl" x="380" y="630" text-anchor="middle" opacity="0">(1, 63)</text>
+      <text id="plot-lab-1" class="ptl" x="700" y="616" text-anchor="middle" opacity="0">(2, 64)</text>
+      <text id="plot-lab-2" class="ptl" x="860" y="238" text-anchor="end" opacity="0">(3, 83)</text>
+    </svg>
+
+    <!-- title on the opening frame (the thumbnail) -->
+    <div id="plot-title" class="panel" style="top: 360px">
+      <div style="font-size: 96px; line-height: 1">Least squares</div>
+      <div class="note" style="margin-top: 26px; font-size: 34px; white-space: nowrap">the best answer when there is no answer</div>
+    </div>
+
+    <!-- the line's two dials -->
+    <div id="plot-dials" class="panel" style="top: 300px; opacity: 0">
+      <div class="dial"><i>C</i> = <span id="plot-cval">58</span><small>where the line starts</small></div>
+      <div class="dial" style="margin-top: 70px"><i>D</i> = <span id="plot-dval">6</span><small>how steep it is (points per hour)</small></div>
+    </div>
+
+    <!-- one equation per point -->
+    <div id="plot-eqs" class="panel" style="top: 190px">
+      <div id="plot-eq-0" class="eq" style="opacity: 0"><i>C</i> + 1<i>D</i> = <span class="s">63</span></div>
+      <div id="plot-eq-1" class="eq" style="opacity: 0; margin-top: 34px"><i>C</i> + 2<i>D</i> = <span class="s">64</span></div>
+      <div id="plot-eq-2" class="eq" style="opacity: 0; margin-top: 34px"><i>C</i> + 3<i>D</i> = <span class="s">83</span></div>
+      <div id="plot-count" class="note" style="opacity: 0; margin-top: 46px">3 equations&nbsp;&nbsp;·&nbsp;&nbsp;<span id="plot-unk" style="opacity: 0">only 2 unknowns, <i style="font-family: var(--font-display); font-size: 36px">C</i> and <i style="font-family: var(--font-display); font-size: 36px">D</i></span></div>
+      <div style="margin-top: 50px"><span id="plot-stamp" style="opacity: 0">NO SOLUTION</span></div>
+    </div>
+
+    <!-- the better question -->
+    <div class="panel" style="top: 330px">
+      <div id="plot-q1" class="q" style="opacity: 0; position: relative; color: var(--muted)">
+        what is the solution?
+        <div id="plot-strike" style="position: absolute; left: -6px; right: 40px; top: 50%; height: 6px; background: var(--err); transform-origin: left center"></div>
+      </div>
+      <div id="plot-q2" class="q" style="opacity: 0; margin-top: 26px">what is the <b>best</b><br />we can do?</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const DUR = 43.27, L = window.LS, tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+      const out = (sel, t, d = 0.25) => tl.to(sel, { opacity: 0, duration: d, ease: "power2.in" }, t);
+
+      // the line's dials: keyframes (time, C, D), eased between
+      const K = [[8.6, 58, 6], [14.0, 58, 6], [14.9, 47, 6], [15.6, 58, 6], [16.5, 58, 13], [17.2, 58, 6],
+                 [18.3, 62, 1], [18.9, 62, 1], [19.9, 26, 19], [20.4, 26, 19], [21.4, 53, 10]];
+      function dials(t) {
+        if (t <= K[0][0]) return [K[0][1], K[0][2]];
+        for (let i = 1; i < K.length; i++) {
+          if (t <= K[i][0]) {
+            const u = L.smooth((t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]));
+            return [L.lerp(K[i - 1][1], K[i][1], u), L.lerp(K[i - 1][2], K[i][2], u)];
+          }
+        }
+        return [K[K.length - 1][1], K[K.length - 1][2]];
+      }
+      const state = { t: 0 };
+      function draw() {
+        const [C, D] = dials(state.t);
+        L.setLine("plot-line", C, D);
+        L.$("plot-cval").textContent = C.toFixed(0);
+        L.$("plot-dval").textContent = D.toFixed(0);
+      }
+      tl.to(state, { t: DUR, duration: DUR, ease: "none", onUpdate: draw }, 0);
+
+      // three measurements, each on its word
+      [[2.98, 0], [4.73, 1], [6.55, 2]].forEach(([t, i]) => {
+        tl.fromTo(`#plot-dot-${i}`, { opacity: 0, scale: 0, transformOrigin: "50% 50%" },
+                  { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2.2)" }, t);
+        ink(`#plot-lab-${i}`, t + 0.1);
+      });
+
+      // the line, then its dials
+      tl.fromTo("#plot-line", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 8.77);
+      tl.to("#plot-title", { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power2.in" }, 12.9);
+      ink("#plot-dials", 13.6, 0.3);
+      // each two-point line misses the third: that point flashes red
+      [[18.3, 2], [19.9, 0], [21.4, 1]].forEach(([t, i]) => {
+        tl.to(`#plot-dot-${i}`, { fill: "#FF6B5B", duration: 0.12 }, t);
+        if (i !== 1) tl.to(`#plot-dot-${i}`, { fill: "#F4C542", duration: 0.25 }, t + 0.55);
+      });
+      out("#plot-dials", 23.0);
+      tl.to("#plot-line", { opacity: 0.35, duration: 0.4 }, 23.0);
+      tl.to("#plot-dot-1", { fill: "#F4C542", duration: 0.3 }, 23.0);
+
+      // one equation per point, each lighting its point
+      [[25.8, 0, 421.4, 572], [26.7, 1, 672.9, 556], [27.6, 2, 924.3, 252]].forEach(([t, i, x, y]) => {
+        ink(`#plot-eq-${i}`, t);
+        tl.set("#plot-ring", { attr: { cx: x, cy: y } }, t);
+        tl.fromTo("#plot-ring", { opacity: 1, scale: 0.6, transformOrigin: "50% 50%" },
+                  { opacity: 0, scale: 1.5, duration: 0.7, ease: "power2.out", immediateRender: false }, t);
+      });
+      ink("#plot-count", 29.57);
+      ink("#plot-unk", 31.45);
+      tl.to("#plot-eqs .s", { color: "#FF6B5B", duration: 0.3, stagger: 0.12 }, 33.1);
+      tl.fromTo("#plot-stamp", { opacity: 0, scale: 1.6, rotation: -6 },
+                { opacity: 1, scale: 1, rotation: -6, duration: 0.18, ease: "power4.in" }, 34.3);
+
+      // a better question
+      out("#plot-eqs", 35.6, 0.3);
+      out("#plot-line", 35.6, 0.3);
+      ink("#plot-q1", 38.2);
+      tl.fromTo("#plot-strike", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power2.inOut" }, 40.3);
+      ink("#plot-q2", 41.2, 0.25);
+
+      draw();
+      window.__timelines["plot"] = tl;
+    })();
+  </script>
+</template>

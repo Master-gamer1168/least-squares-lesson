@@ -1,0 +1,89 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #ou-svg { position: absolute; inset: 0; }
+    .ax { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+    .panel { position: absolute; left: 1250px; width: 620px; font-family: var(--font-display); color: var(--ink); }
+    .m { font-size: 56px; line-height: 1.2; }
+    .note { font: 400 30px var(--font-label); color: var(--muted); }
+    #ou-end { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-family: var(--font-display); color: var(--ink); }
+    sup { font-size: 0.55em; }
+    .xh { position: relative; display: inline-block; }
+    .xh::after { content: "\02C6"; position: absolute; left: 0.18em; top: -0.32em; font-style: normal; }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+    <svg id="ou-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <g id="ou-plot">
+        <path class="ax" d="M160 960 H1180" />
+        <path class="ax" d="M160 960 V120" />
+        <g id="ou-res" stroke="#FF6B5B" stroke-width="1.5" opacity="0"></g>
+        <g id="ou-pts" fill="#F4C542"></g>
+        <line id="ou-line" stroke="#A99BFF" stroke-width="6" stroke-linecap="round" pathLength="100"
+              stroke-dasharray="100 120" stroke-dashoffset="110" />
+      </g>
+    </svg>
+    <div id="ou-side" class="panel" style="top: 200px">
+      <div id="ou-n" class="m" style="opacity: 0">1,000 data points</div>
+      <div id="ou-dim" class="note" style="opacity: 0; margin-top: 16px">→ one arrow in 1,000 dimensions</div>
+      <div id="ou-same" class="m" style="opacity: 0; margin-top: 80px; color: var(--data)"><i>A</i><sup>T</sup><i>A</i>&thinsp;<i class="xh">x</i> = <i>A</i><sup>T</sup><i>b</i></div>
+      <div id="ou-same2" class="note" style="opacity: 0; margin-top: 16px">same equation, same shadow</div>
+    </div>
+    <div id="ou-end">
+      <div id="ou-e1" style="opacity: 0; font-size: 44px; color: var(--muted)">least squares</div>
+      <div id="ou-e1b" style="opacity: 0; font: 400 32px var(--font-label); color: var(--muted); margin-top: 14px">inside every trend line</div>
+      <div id="ou-e2" style="opacity: 0; font-size: 96px; margin-top: 30px">The best answer is the <span style="color: var(--data)">shadow</span></div>
+      <div id="ou-e3" style="opacity: 0; font-size: 60px; margin-top: 60px; color: var(--data)"><i>A</i><sup>T</sup><i>A</i>&thinsp;<i class="xh">x</i> = <i>A</i><sup>T</sup><i>b</i></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+
+      // 1,000 seeded noisy points (mulberry32), fitted by least squares
+      let s = 20261118;
+      const rnd = () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+      const X = (x) => 160 + x * 100, Y = (y) => 960 - y * 8.4;
+      const pts = Array.from({ length: 1000 }, () => { const x = rnd() * 10; return [x, 18 + 6.2 * x + gauss() * 8]; });
+      const n = pts.length, sx = pts.reduce((a, p) => a + p[0], 0), sy = pts.reduce((a, p) => a + p[1], 0);
+      const sxx = pts.reduce((a, p) => a + p[0] * p[0], 0), sxy = pts.reduce((a, p) => a + p[0] * p[1], 0);
+      const D = (n * sxy - sx * sy) / (n * sxx - sx * sx), C = (sy - D * sx) / n;   // the normal equation, solved
+      const NS = "http://www.w3.org/2000/svg", g = document.getElementById("ou-pts"), r = document.getElementById("ou-res");
+      pts.forEach(([x, y], i) => {
+        const c = document.createElementNS(NS, "circle");
+        c.setAttribute("cx", X(x)); c.setAttribute("cy", Y(y)); c.setAttribute("r", 4); c.setAttribute("opacity", 0);
+        c.id = `ou-p-${i}`; g.appendChild(c);
+        if (i % 12 === 0) {
+          const l = document.createElementNS(NS, "line");
+          l.setAttribute("x1", X(x)); l.setAttribute("x2", X(x)); l.setAttribute("y1", Y(y)); l.setAttribute("y2", Y(C + D * x));
+          r.appendChild(l);
+        }
+      });
+      const line = document.getElementById("ou-line");
+      line.setAttribute("x1", X(0)); line.setAttribute("y1", Y(C)); line.setAttribute("x2", X(10)); line.setAttribute("y2", Y(C + 10 * D));
+
+      // points rain in over 3 s, 0.2 → 3.2
+      const state = { k: 0 };
+      tl.fromTo(state, { k: 0 }, { k: 1000, duration: 3, ease: "power1.in", onUpdate: () => {
+        const k = Math.round(state.k);
+        for (let i = 0; i < 1000; i++) g.children[i].setAttribute("opacity", i < k ? 0.75 : 0);
+      } }, 0.2);
+      ink("#ou-n", 1.0);
+      ink("#ou-dim", 4.0);
+      tl.fromTo("#ou-line", { attr: { "stroke-dashoffset": 110 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.0, ease: "power2.inOut" }, 7.6);
+      tl.fromTo("#ou-res", { opacity: 0 }, { opacity: 0.55, duration: 0.6 }, 9.0);
+      ink("#ou-same", 9.4);
+      ink("#ou-same2", 10.0);
+      // close
+      tl.to(["#ou-plot", "#ou-side"], { opacity: 0, filter: "blur(8px)", duration: 0.35, ease: "power2.in" }, 13.8);
+      ink("#ou-e1", 14.2, 0.3);
+      ink("#ou-e1b", 17.2, 0.3);
+      ink("#ou-e2", 19.0, 0.3);
+      ink("#ou-e3", 19.6, 0.3);
+      window.__timelines["outro"] = tl;
+    })();
+  </script>
+</template>

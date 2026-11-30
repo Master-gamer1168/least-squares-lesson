@@ -1,0 +1,132 @@
+{
+ "intro": {
+  "duration": 15.03,
+  "beats": [
+   {
+    "start": 0.5,
+    "end": 5.62,
+    "text": "Last time, we fit a line to three points. Today, the points are you."
+   },
+   {
+    "start": 6.08,
+    "end": 14.12,
+    "text": "Here's an in-class experiment. What's the best way to study linear algebra? Least squares can help us find out."
+   }
+  ]
+ },
+ "survey": {
+  "duration": 27.42,
+  "beats": [
+   {
+    "start": 0.5,
+    "end": 8.55,
+    "text": "At the start of class, everyone takes a short, ungraded quiz, and answers four questions about how they studied."
+   },
+   {
+    "start": 9.0,
+    "end": 17.12,
+    "text": "Hours studied. Practice problems worked. How many separate days they studied. And hours of sleep the night before."
+   },
+   {
+    "start": 17.57,
+    "end": 26.52,
+    "text": "Stack the answers, and each student becomes one row. The quiz scores become the vector b. Each habit becomes a column of A."
+   }
+  ]
+ },
+ "single": {
+  "duration": 23.27,
+  "beats": [
+   {
+    "start": 0.5,
+    "end": 7.05,
+    "text": "Start with one habit at a time. Plot hours against score, and fit the least squares line."
+   },
+   {
+    "start": 7.5,
+    "end": 13.25,
+    "text": "Now try practice problems. Same students, same scores, a different column."
+   },
+   {
+    "start": 13.7,
+    "end": 22.38,
+    "text": "Which habit explains the scores better? Compare what's left over. The smaller the total of squared errors, the better the fit."
+   }
+  ]
+ },
+ "curve": {
+  "duration": 24.82,
+  "beats": [
+   {
+    "start": 0.5,
+    "end": 7.72,
+    "text": "But a straight line can never find an optimum. It just keeps going up, as if more is always better."
+   },
+   {
+    "start": 8.18,
+    "end": 15.28,
+    "text": "To find a sweet spot, add one more column: the habit, squared. Now least squares fits a parabola."
+   },
+   {
+    "start": 15.73,
+    "end": 23.93,
+    "text": "Its peak is where extra effort stops paying off. In this example class, sleep peaks just past seven hours."
+   }
+  ]
+ },
+ "multi": {
+  "duration": 26.03,
+  "beats": [
+   {
+    "start": 0.5,
+    "end": 7.78,
+    "text": "Habits also work together. So put two in the model at once: practice problems, and days spread out."
+   },
+   {
+    "start": 8.23,
+    "end": 14.9,
+    "text": "Now the model is a plane over a floor of habits, and each student sits a little above or below it."
+   },
+   {
+    "start": 15.35,
+    "end": 25.12,
+    "text": "A just gains a column. The normal equation, A transpose A, x hat, equals A transpose b, solves it exactly the same way."
+   }
+  ]
+ },
+ "caution": {
+  "duration": 26.07,
+  "beats": [
+   {
+    "start": 0.5,
+    "end": 9.32,
+    "text": "Two warnings for the discussion. First, squares let outliers shout. Add one extreme point, and the whole line swings toward it."
+   },
+   {
+    "start": 9.77,
+    "end": 14.55,
+    "text": "A miss of ten counts a hundred times more than a miss of one."
+   },
+   {
+    "start": 15.0,
+    "end": 25.18,
+    "text": "Second, a pattern is not a cause. Strong students may simply do more problems. The line describes our class. It doesn't prescribe a habit."
+   }
+  ]
+ },
+ "outro": {
+  "duration": 12.2,
+  "beats": [
+   {
+    "start": 0.5,
+    "end": 5.8,
+    "text": "So the lesson runs in four steps: survey, stack, solve, and question."
+   },
+   {
+    "start": 6.25,
+    "end": 11.3,
+    "text": "The class becomes the data, and the best fit becomes the discussion."
+   }
+  ]
+ }
+}

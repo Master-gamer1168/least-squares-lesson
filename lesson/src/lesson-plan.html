@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lesson Plan: The Method of Least Squares</title>
+<link rel="stylesheet" href="style.css"></head><body>
+
+<h1>Lesson Plan: The Method of Least Squares</h1>
+<p class="sub">Linear Algebra · Topic 8, Chapter 6 · 30-minute peer-taught lesson · Group members: A ________ · B ________ · C ________ · D ________ · Date ________</p>
+
+<div class="box">
+<p><b>Big question.</b> What is the “best” solution to a system that has no solution?</p>
+<p style="margin:0"><b>The lightbulb this lesson is built around.</b> Students hunt for the best-fitting line by hand in Desmos, before they see any formula. Every pair that reaches the lowest possible error sees the same thing: two “check numbers” drop to exactly zero. Those numbers are the dot products of the error vector with the columns of <i class="v">A</i>. So the best answer is the one whose error is <b>perpendicular to the column space</b>. The normal equations <span>Aᵀ<i class="v">A</i><span class="xh">x</span> = Aᵀ<i class="v">b</i></span> then come out of that discovery in one line, and the class sees where the formula comes from before anyone writes it down.</p>
+</div>
+
+<div class="cols">
+<div>
+<h2 class="h3">Learning objectives</h2>
+<p>By the end, students can:</p>
+<ol>
+<li><b>Explain</b> why an overdetermined system <i class="v">Ax</i> = <i class="v">b</i> can have no solution, and what a least-squares solution minimizes. <span class="muted">(Exit ticket Q1, Q4)</span></li>
+<li><b>Use</b> the orthogonality condition Aᵀ(<i class="v">b</i> − <i class="v">A</i><span class="xh">x</span>) = 0 to test whether a fit is the best one. <span class="muted">(Q2)</span></li>
+<li><b>Set up and solve</b> the normal equations to find a line of best fit. <span class="muted">(Q3)</span></li>
+<li><b>Apply</b> the method to a new situation by choosing the columns of <i class="v">A</i>: a curve, two inputs, or exponential growth after taking ln. <span class="muted">(Applications block; practised, not on the exit ticket)</span></li>
+</ol>
+</div>
+<div>
+<h2 class="h3">Prerequisites (from earlier in Chapter 6)</h2>
+<ul>
+<li>Dot product, length, and orthogonal vectors</li>
+<li>Column space Col <i class="v">A</i>; transpose; solving a 2 × 2 system</li>
+<li>Orthogonal projection onto a subspace (§6.3) helps but isn't required</li>
+</ul>
+<h2 class="h3">Textbook link</h2>
+<p>Lay, Lay &amp; McDonald, <i>Linear Algebra and Its Applications</i>, §6.5 (Least-Squares Problems) and §6.6 (Applications to Linear Models). Check the theorem numbers against your edition before quoting them on slides.</p>
+</div>
+</div>
+
+<h2 class="h3">Materials checklist</h2>
+<table>
+<tr><th style="width:30%">Item</th><th>Details</th><th style="width:16%">Owner</th></tr>
+<tr><td>Slide deck (18 slides)</td><td>See the slide outline in Section 5. Timers built into slides 4, 7, 11, 13, 14 and 15.</td><td>C</td></tr>
+<tr><td>Handout / notesheet</td><td>One double-sided sheet per student (<code>Handout.pdf</code>). Answers are in Appendix A.</td><td>A</td></tr>
+<tr><td>Exit ticket</td><td>One per student, printed (<code>Exit-Ticket.pdf</code>). Answer key and tally sheet are in <code>Exit-Ticket-Answer-Key.pdf</code>.</td><td>D</td></tr>
+<tr><td>Desmos “Beat the Line” graph</td><td>Built and tested (Section 3.3). Still to do: save it in a Desmos account and put the share link and QR code on slide 7.</td><td>B</td></tr>
+<tr><td>Paper fallback cards</td><td>Six cards, each with one candidate line, for use if Wi-Fi fails (Section 3.3).</td><td>B</td></tr>
+<tr><td>Physical model</td><td>A sheet of card (the plane Col <i class="v">A</i>) and a pencil (the vector <i class="v">b</i>), for the perpendicular picture.</td><td>C</td></tr>
+<tr><td>Video clip (optional)</td><td><code>least-squares-classroom.mp4</code>, cued to 1:30–2:23 (two habits at once, and warnings). Play it in the applications block only if we are ahead. Review for students: the 3-minute film <code>least-squares.mp4</code>.</td><td>A</td></tr>
+<tr><td>Whiteboard markers</td><td>Black (key steps), blue (fits), red (errors). Board zones labelled before class (Section 4).</td><td>Scribes</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>1. Team roles</h2>
+<p>Each member <b>leads</b> one block and spends every other minute <b>scribing</b>, <b>circulating</b>, or <b>marking</b>. Only the lead stands at the front, apart from the scribe at the board. The table is the run sheet; tape a copy to the front desk.</p>
+<table>
+<tr><th style="width:13%">Time</th><th style="width:23%">Block</th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+<tr><td>0:00–1:30</td><td>Hook</td><td><b>Lead</b></td><td>Scribe (data)</td><td>Slides and timer</td><td>Counts the thumbs poll from the back</td></tr>
+<tr><td>1:30–5:30</td><td>Direct instruction 1</td><td><b>Lead</b></td><td>Scribe (class ideas)</td><td>Circulate (left half)</td><td>Circulate (right half)</td></tr>
+<tr><td>5:30–10:30</td><td>Desmos: Beat the Line</td><td>Scribe (leaderboard)</td><td><b>Lead</b></td><td>Circulate (left half)</td><td>Circulate (right half)</td></tr>
+<tr><td>10:30–16:00</td><td>Direct instruction 2</td><td>Circulate (left half)</td><td>Circulate (right half)</td><td><b>Lead</b></td><td>Scribe (key steps)</td></tr>
+<tr><td>16:00–18:30</td><td>Pair practice</td><td>Circulate (left half)</td><td>Circulate (right half)</td><td>Scribe (solution)</td><td><b>Lead</b></td></tr>
+<tr><td>18:30–22:00</td><td>Exit ticket</td><td>Hand out, then collect</td><td>Hand out, then collect</td><td>Draw the tally grid on the board</td><td><b>Lead</b> (timer, instructions)</td></tr>
+<tr><td>22:00–25:00</td><td>Applications: same method, different <i class="v">A</i></td><td><b>Lead</b></td><td>Mark and tally</td><td>Mark and tally</td><td>Mark and tally</td></tr>
+<tr><td>25:00–30:00</td><td>Debrief and close</td><td>Circulate during the partner fix</td><td>Circulate during the partner fix</td><td>Scribe (tally and fixes)</td><td><b>Lead</b></td></tr>
+</table>
+<p class="small muted"><b>Role-swap map (if someone is absent):</b> A ↔ B and C ↔ D cover each other's blocks. Every member rehearses at least two blocks (Section 9) and can answer every question in Section 7.</p>
+
+<!-- ============================================================ -->
+<h2 class="page-break">2. Minute-by-minute schedule</h2>
+<table>
+<tr><th style="width:11%">Time</th><th style="width:15%">Block</th><th>Lead says / does</th><th style="width:23%">Students do</th></tr>
+<tr><td>0:00–0:30</td><td rowspan="2"><b>Hook</b><br><span class="tag">A</span></td><td>Slide 2: three classmates. 1 h of study → 63%, 2 h → 64%, 3 h → 83%. “I want one straight line through all three, so we can predict anyone's score. Thumbs up if you think that line exists.”</td><td>Thumbs poll.</td></tr>
+<tr><td>0:30–1:30</td><td>“Sketch your best guess at a line on the graph in Part 1 of your handout.” Then: “Legendre published today's answer in 1805, and Gauss said he had been using it since 1795. Every regression line you'll ever see comes from the next 30 minutes.”</td><td>Sketch a guess line on the handout graph.</td></tr>
+<tr><td>1:30–2:45</td><td rowspan="4"><b>Direct instruction 1</b><br><span class="tag">A</span><br><span class="small muted">4 min, broken by a turn-and-talk</span></td><td>Slide 3: write the system <i class="v">C</i> + <i class="v">D</i> = 63, <i class="v">C</i> + 2<i class="v">D</i> = 64, <i class="v">C</i> + 3<i class="v">D</i> = 83 and its matrix form <i class="v">Ax</i> = <i class="v">b</i>. Show it's inconsistent: eq 2 − eq 1 gives <i class="v">D</i> = 1, but eq 3 − eq 2 gives <i class="v">D</i> = 19. “Three equations, two unknowns: <i class="v">b</i> is not in Col <i class="v">A</i>.”</td><td>Fill in Part 1: the system and <i class="v">A</i>, <i class="v">x</i>, <i class="v">b</i>.</td></tr>
+<tr><td>2:45–3:30</td><td>Slide 4, turn-and-talk (45 s): “There's no exact answer, so we want the <i>least wrong</i> line. Propose a single number that scores how wrong a line is.”</td><td>Pairs propose a score.</td></tr>
+<tr><td>3:30–4:30</td><td>Take three ideas (B writes them). Slide 5: two awful lines, <i class="v">y</i> = 70 and <i class="v">y</i> = 10 + 30<i class="v">t</i>, whose errors still <b>add to zero</b>. So the plain sum fails: positive and negative misses cancel. Squaring fixes this, and it also punishes big misses more.</td><td>React. Usually someone proposes the plain sum; this slide answers them.</td></tr>
+<tr><td>4:30–5:30</td><td>Slide 6, definitions: residual (error) vector <i class="v">e</i> = <i class="v">b</i> − <i class="v">Ax</i>; the least-squares solution <span class="xh">x</span> makes ‖<i class="v">b</i> − <i class="v">Ax</i>‖² = <i class="v">e</i>₁² + <i class="v">e</i>₂² + <i class="v">e</i>₃² as small as possible. Hand over to B.</td><td>Fill in the Part 2 definitions.</td></tr>
+<tr><td>5:30–6:00</td><td rowspan="5"><b>Desmos: Beat the Line</b><br><span class="tag">B</span><br><span class="small muted">5 min, active</span></td><td>Slide 7: QR code and link. “One device per pair. Drag <i class="v">C</i> and <i class="v">D</i>. <i class="v">S</i> is the total squared error, and lower is better. Call out your best <i class="v">S</i> and it goes on the leaderboard.”</td><td>Open the graph in pairs.</td></tr>
+<tr><td>6:00–7:30</td><td>Explore. Circulators prompt (Section 3.3). A posts scores on the leaderboard as pairs call them out.</td><td>Drag sliders; log tries in the Part 3 table.</td></tr>
+<tr><td>7:30–8:30</td><td>“New clue: Desmos also shows two check numbers, <i class="v">e</i>·<b>1</b> and <i class="v">e</i>·<i class="v">t</i>. Write them down for your best line. Then move a little away from it. What happens to the checks?”</td><td>Record the checks; test small moves.</td></tr>
+<tr><td>8:30–9:15</td><td>“Can anyone beat 54?” (Nobody can.) “Everyone who reached 54, read me your check numbers.” They are 0 and 0. “Everyone else?” Not zero.</td><td>Compare across pairs.</td></tr>
+<tr><td>9:15–10:30</td><td><b>Lightbulb.</b> “<i class="v">e</i>·<b>1</b> is <i class="v">e</i> dotted with the first column of <i class="v">A</i>. <i class="v">e</i>·<i class="v">t</i> is <i class="v">e</i> dotted with the second column. Both are zero. So at the best line the error is…?” Students say “perpendicular.” A writes in Zone 2: <b>BEST ⇔ <i class="v">e</i> ⟂ every column of <i class="v">A</i></b>. Hand over to C.</td><td>Answer Part 3's last question.</td></tr>
+<tr><td>10:30–11:15</td><td rowspan="5"><b>Direct instruction 2</b><br><span class="tag">C</span><br><span class="small muted">5½ min, broken by a pair computation</span></td><td>Slide 9: why perpendicular means closest. Every <i class="v">Ax</i> lies in Col <i class="v">A</i>, a plane in ℝ³; <i class="v">b</i> sits off the plane. Physical model: hold up the card and the pencil. The closest point to the pencil's tip is straight below it. By Pythagoras, any other point on the plane is farther away.</td><td>Watch; label the Part 4 diagram.</td></tr>
+<tr><td>11:15–12:15</td><td>Slide 10: turn the discovery into algebra. <i class="v">e</i> ⟂ each column means Aᵀ<i class="v">e</i> = 0, so Aᵀ(<i class="v">b</i> − <i class="v">A</i><span class="xh">x</span>) = 0, so <b>AᵀA<span class="xh">x</span> = Aᵀ<i class="v">b</i></b> (the normal equations). State the theorem.</td><td>Fill in the Part 4 blanks.</td></tr>
+<tr><td>12:15–13:15</td><td>Slide 11, pair computation (60 s): “Compute AᵀA and Aᵀ<i class="v">b</i> for our data.”</td><td>Compute in pairs.</td></tr>
+<tr><td>13:15–15:15</td><td>Slide 12: reveal AᵀA = [3 6; 6 14] and Aᵀ<i class="v">b</i> = (210, 440); solve to get <i class="v">C</i> = 50, <i class="v">D</i> = 10. The line is <i class="v">y</i> = 50 + 10<i class="v">t</i>. Errors: <i class="v">e</i> = (3, −6, 3). Check Aᵀ<i class="v">e</i> = (0, 0). <i class="v">S</i> = 54, the same as the leaderboard's best.</td><td>Check their numbers; fill in the worked example.</td></tr>
+<tr><td>15:15–16:00</td><td>Uniqueness: if the columns of <i class="v">A</i> are linearly independent, AᵀA is invertible and <span class="xh">x</span> = (AᵀA)⁻¹Aᵀ<i class="v">b</i> is the only least-squares solution. “This is exactly what a calculator's linear regression button does.” Hand over to D.</td><td>Fill in the theorem box.</td></tr>
+<tr><td>16:00–16:15</td><td rowspan="3"><b>Pair practice</b><br><span class="tag">D</span></td><td>Slide 13: “Your turn: (0, 6), (1, 0), (2, 0). Find the best line. Fast pairs: try the challenge.”</td><td>Read the problem.</td></tr>
+<tr><td>16:15–17:50</td><td>Timer runs. Circulators check AᵀA first; it is the most common slip.</td><td>Solve Part 5 in pairs.</td></tr>
+<tr><td>17:50–18:30</td><td>Reveal (C writes it): AᵀA = [3 3; 3 5], Aᵀ<i class="v">b</i> = (6, 0), so <i class="v">y</i> = 5 − 3<i class="v">t</i>, with <i class="v">e</i> = (1, −2, 1) and both checks 0. Challenge answer: adding a <i class="v">t</i>² column fits exactly (6 − 9<i class="v">t</i> + 3<i class="v">t</i>²) and <i class="v">e</i> = 0, because <i class="v">b</i> is now in Col <i class="v">A</i>.</td><td>Self-correct.</td></tr>
+<tr><td>18:30–22:00</td><td><b>Exit ticket</b><br><span class="tag">D</span></td><td>Slide 14: “Individually, no notes, 3½ minutes. Put your final answers in the boxes on the right.” A and B hand out, then collect at 22:00.</td><td>Complete the exit ticket.</td></tr>
+<tr><td>22:00–22:30</td><td rowspan="3"><b>Applications</b><br><span class="tag">A</span><br><span class="small muted">3 min, active; B, C and D mark tickets meanwhile</span></td><td>Slide 15: “Every least-squares problem is the same machine: pick the columns, stack the data into <i class="v">A</i> and <i class="v">b</i>, solve AᵀA<span class="xh">x</span> = Aᵀ<i class="v">b</i>. Only <i class="v">A</i> changes. Here are three real situations.”</td><td>Turn to Part 6 of the handout.</td></tr>
+<tr><td>22:30–24:00</td><td>Pairs (90 s): for each situation, write the columns of <i class="v">A</i>. (1) a thrown ball’s height over time; (2) a quiz score from practice problems and days studied; (3) something growing exponentially, <i class="v">y</i> ≈ <i class="v">C</i>e<sup><i class="v">kt</i></sup> (hint: take ln).</td><td>Fill in the Part 6 table in pairs.</td></tr>
+<tr><td>24:00–25:00</td><td>Slide 16: reveal (1) 1, <i class="v">t</i>, <i class="v">t</i>²; (2) 1, <i class="v">p</i>, <i class="v">d</i>, which fits a plane; (3) ln <i class="v">y</i> ≈ ln <i class="v">C</i> + <i class="v">kt</i>, so columns 1, <i class="v">t</i> with ln <i class="v">y</i> in <i class="v">b</i>. Then where it runs every day: GPS, Gauss and Ceres, every spreadsheet trendline and linear-regression model. One caution: a fit describes the data; it doesn’t prove cause.</td><td>Self-correct; ask questions.</td></tr>
+<tr><td>25:00–29:00</td><td rowspan="2"><b>Debrief</b><br><span class="tag">D</span></td><td>Slide 17: C writes the tally. D goes question by question using the decision rule and pitfall scripts in Section 8. On the most-missed question: a 60-second partner fix, with A and B circulating.</td><td>Hear the class results; fix their own misconception on the handout.</td></tr>
+<tr><td>29:00–30:00</td><td>Slide 18, three takeaways: (1) no solution means minimize the squared error; (2) best means <i class="v">e</i> ⟂ Col <i class="v">A</i>; (3) solve AᵀA<span class="xh">x</span> = Aᵀ<i class="v">b</i>. Fill in the self-check. Scored tickets with written feedback come back next class.</td><td>Self-check box on the handout.</td></tr>
+</table>
+<p class="small muted"><b>Longest stretch of passive listening:</b> under 3 minutes (13:15–16:00). Both direct-instruction blocks are split by pair work and stay well under the 10-minute limit. The applications block puts students back to work in the second half, after the theory.</p>
+
+<!-- ============================================================ -->
+<h2 class="page-break">3. Examples and activities in detail</h2>
+
+<h3>3.1 Hook: three students, one line (A)</h3>
+<div class="cols wide-left">
+<div>
+<p>The data are deliberately small: three points and round numbers, so the whole calculation fits on a board and the final error (54) is memorable. The scores rise unevenly (+1, then +19), so it's obvious that no single line can hit all three.</p>
+<p><b>If the thumbs poll is mostly “yes”:</b> ask a “yes” student to draw their line through all three points. Nobody can; move on. <b>If it's mostly “no”:</b> “Right. So what <i>should</i> we do?” That question leads straight into DI 1.</p>
+</div>
+<div><img src="../figs/data.svg" alt="Three data points: (1, 63), (2, 64), (3, 83)"></div>
+</div>
+
+<h3>3.2 Direct instruction 1: no solution, so what does “best” mean? (A)</h3>
+<div class="eq">
+<span class="mat c2"><span>1</span><span>1</span><span>1</span><span>2</span><span>1</span><span>3</span></span>
+<span class="mat c1"><i class="v">C</i><i class="v">D</i></span> =
+<span class="mat c1"><span>63</span><span>64</span><span>83</span></span>
+&nbsp;&nbsp; i.e. &nbsp;&nbsp; <i class="v">Ax</i> = <i class="v">b</i>
+</div>
+<p><b>Key sentence:</b> “<i class="v">Ax</i> is always a combination of the columns of <i class="v">A</i>, so the system is solvable only if <i class="v">b</i> is in Col <i class="v">A</i>. Ours isn't. With more equations than unknowns, that is the normal situation for real data.”</p>
+<div class="cols wide-left">
+<div>
+<p><b>Why squares (slide 5).</b> Both lines on the right go through the “mean point” (2, 70), so their errors add to exactly zero, yet both are terrible. Squared errors can't cancel. They also make the score the squared <i>length</i> of the error vector, which is what lets geometry take over later.</p>
+<table class="small">
+<tr><th>Line</th><th>errors <i class="v">e</i></th><th>sum</th><th><i class="v">S</i> = sum of squares</th></tr>
+<tr><td><i class="v">y</i> = 70</td><td>(−7, −6, 13)</td><td>0</td><td>254</td></tr>
+<tr><td><i class="v">y</i> = 10 + 30<i class="v">t</i></td><td>(23, −6, −17)</td><td>0</td><td>854</td></tr>
+<tr><td><i class="v">y</i> = 50 + 10<i class="v">t</i></td><td>(3, −6, 3)</td><td>0</td><td><b>54</b></td></tr>
+</table>
+</div>
+<div><img src="../figs/sumzero.svg" alt="Two bad lines whose errors sum to zero"></div>
+</div>
+<p><b>Expected turn-and-talk ideas</b> (B writes them in Zone 1 with students' names): add up the errors; add up the absolute errors; add up the squared errors; use the perpendicular distance to the line. Credit all four. Say that absolute errors also work (that method exists) but have no clean formula, and that we measure vertically because we're predicting <i class="v">y</i>.</p>
+
+<h3>3.3 Activity: Desmos “Beat the Line” (B)</h3>
+<p><b>Build it in 30 seconds.</b> Sign in at desmos.com/calculator, open a new graph, open the browser console (Chrome: ⌥⌘J), paste the contents of <code>desmos/build-graph.js</code> and press Return. Then <b>Save</b>, <b>Share</b>, and put the short link and a QR code on slide 7. To build it by hand instead, enter these in order (the last six go in a collapsed folder so phones show the sliders and score first):</p>
+<div class="code">C = 40                            slider 0 to 100, step 0.5
+D = 15                            slider -10 to 30, step 0.1
+S = total(E^2)                    note above: "S = total squared error"
+c_1 = total(E)                    note above: "Checks: c1 = e·1, c2 = e·t"
+c_2 = total(T E)
+-- folder "Setup", collapsed --
+T = [1, 2, 3]                     (hours)
+Y = [63, 64, 83]                  (scores)
+(T, Y)                            points; large, black
+y = C + D x                       the line; blue
+E = Y - (C + D T)                 the error list
+(T, Y - t E)   with 0 <= t <= 1   red error segments
+Window: x from -0.5 to 4, y from 40 to 100.</div>
+<p class="small muted"><b>Tested on desmos.com on 25 Nov 2026</b> (<code>desmos/test-graph.js</code>): no expression errors, and all six lines from the fallback cards give exactly the expected <i class="v">S</i> and checks, including <i class="v">S</i> = 104 at the start and <i class="v">S</i> = 54 with both checks 0 at <i class="v">C</i> = 50, <i class="v">D</i> = 10. On a 390 px-wide phone screen the sliders and <i class="v">S</i> show without scrolling; check 2 is one short swipe down.</p>
+
+<p><b>Circulator prompts (C on the left, D on the right).</b> Use these instead of giving answers:</p>
+<ul>
+<li>“Hold <i class="v">D</i> still and move only <i class="v">C</i>. What does <i class="v">S</i> do?” (It goes down, then up: there's a bottom.)</li>
+<li>“Which red segment is the biggest? What would shrink it?”</li>
+<li>“Your <i class="v">S</i> is 55. What are your checks? Can you push them toward zero?”</li>
+<li>For fast pairs: “Why would the checks be zero at the bottom?” (Seed the perpendicular idea without saying it.)</li>
+<li>Watch for pairs stuck far from the answer. Tell them to start at <i class="v">D</i> = 10 and tune <i class="v">C</i>.</li>
+</ul>
+<p><b>Leaderboard (A, Zone 3):</b> write the pair, <i class="v">S</i>, <i class="v">C</i> and <i class="v">D</i>. Circle any entry at 54. The fact that nobody gets below 54 is part of the reveal.</p>
+
+<div class="box soft">
+<p><b>Wi-Fi fallback (paper):</b> hand each pair one card with a line. They compute the three errors, <i class="v">S</i>, and both checks (about 90 s). Then the class compares: the only card with <i class="v">S</i> = 54 is the only one with both checks equal to 0.</p>
+<table class="small" style="margin-bottom:0">
+<tr><th>Card</th><th>Line</th><th>errors <i class="v">e</i></th><th><i class="v">S</i></th><th><i class="v">e</i>·<b>1</b></th><th><i class="v">e</i>·<i class="v">t</i></th></tr>
+<tr><td>1</td><td>40 + 15<i class="v">t</i></td><td>(8, −6, −2)</td><td>104</td><td>0</td><td>−10</td></tr>
+<tr><td>2</td><td>45 + 12<i class="v">t</i></td><td>(6, −5, 2)</td><td>65</td><td>3</td><td>2</td></tr>
+<tr><td>3</td><td>55 + 8<i class="v">t</i></td><td>(0, −7, 4)</td><td>65</td><td>−3</td><td>−2</td></tr>
+<tr><td>4</td><td>70 + 0<i class="v">t</i></td><td>(−7, −6, 13)</td><td>254</td><td>0</td><td>20</td></tr>
+<tr><td>5</td><td>52 + 10<i class="v">t</i></td><td>(1, −8, 1)</td><td>66</td><td>−6</td><td>−12</td></tr>
+<tr><td>6</td><td>50 + 10<i class="v">t</i></td><td>(3, −6, 3)</td><td><b>54</b></td><td><b>0</b></td><td><b>0</b></td></tr>
+</table>
+<p class="small muted" style="margin:4pt 0 0">Cards 1 and 4 have <i class="v">e</i>·<b>1</b> = 0 but are not best. That's a useful point: <i>both</i> checks must be zero.</p>
+</div>
+
+<h3>3.4 Direct instruction 2: from discovery to theorem (C)</h3>
+<div class="cols">
+<div><img src="../figs/projection.svg" alt="b above the plane Col A, its projection p = A x-hat, and the error e perpendicular to the plane"></div>
+<div>
+<p><b>Why perpendicular means closest.</b> For any other <i class="v">x</i>, the vector <i class="v">b</i> − <i class="v">Ax</i> is the hypotenuse of a right triangle with legs <i class="v">e</i> and <i class="v">A</i><span class="xh">x</span> − <i class="v">Ax</i>:</p>
+<p class="eq">‖<i class="v">b</i> − <i class="v">Ax</i>‖² = ‖<i class="v">e</i>‖² + ‖<i class="v">A</i><span class="xh">x</span> − <i class="v">Ax</i>‖² ≥ ‖<i class="v">e</i>‖²</p>
+<p>So the foot of the perpendicular, <i class="v">p</i> = <i class="v">A</i><span class="xh">x</span>, is the closest point of Col <i class="v">A</i> to <i class="v">b</i>. It is the orthogonal projection of <i class="v">b</i> from §6.3.</p>
+</div>
+</div>
+<div class="box">
+<p><b>Derivation (slide 10).</b> <i class="v">e</i> ⟂ every column of <i class="v">A</i> &nbsp;⇔&nbsp; Aᵀ<i class="v">e</i> = <b>0</b> &nbsp;⇔&nbsp; Aᵀ(<i class="v">b</i> − <i class="v">A</i><span class="xh">x</span>) = <b>0</b> &nbsp;⇔&nbsp; <b>AᵀA<span class="xh">x</span> = Aᵀ<i class="v">b</i></b>.</p>
+<p><b>Theorem (normal equations).</b> The least-squares solutions of <i class="v">Ax</i> = <i class="v">b</i> are exactly the solutions of AᵀA<i class="v">x</i> = Aᵀ<i class="v">b</i>, and this system always has at least one solution.</p>
+<p style="margin:0"><b>Theorem (uniqueness).</b> If the columns of <i class="v">A</i> are linearly independent, then AᵀA is invertible and the unique least-squares solution is <span class="xh">x</span> = (AᵀA)⁻¹Aᵀ<i class="v">b</i>.</p>
+</div>
+<div class="cols wide-left">
+<div>
+<p><b>Worked example (slides 11–12):</b></p>
+<p class="eq">AᵀA = <span class="mat c2"><span>3</span><span>6</span><span>6</span><span>14</span></span>
+&nbsp; Aᵀ<i class="v">b</i> = <span class="mat c1"><span>210</span><span>440</span></span></p>
+<p class="small muted">Aᵀ<i class="v">b</i>: 63 + 64 + 83 = 210 and 1·63 + 2·64 + 3·83 = 440.</p>
+<p>Solve 3<i class="v">C</i> + 6<i class="v">D</i> = 210 and 6<i class="v">C</i> + 14<i class="v">D</i> = 440. Double the first equation and subtract it from the second: 2<i class="v">D</i> = 20, so <i class="v">D</i> = 10 and <i class="v">C</i> = 50.</p>
+<p><b>Best line: <i class="v">y</i> = 50 + 10<i class="v">t</i>.</b> Predictions (60, 70, 80); errors <i class="v">e</i> = (3, −6, 3).<br>
+Checks: 3 − 6 + 3 = 0 and 3 − 12 + 9 = 0. &nbsp;<i class="v">S</i> = 9 + 36 + 9 = <b>54</b>, the leaderboard's floor.</p>
+<p class="small muted">A bonus fact if asked: because <i class="v">e</i>·<b>1</b> = 0, the line passes through the mean point (2, 70): 50 + 10·2 = 70.</p>
+</div>
+<div><img src="../figs/best.svg" alt="Best line y = 50 + 10t with error segments 3, −6, 3"></div>
+</div>
+
+<h3>3.5 Pair practice (D)</h3>
+<p>Data (0, 6), (1, 0), (2, 0). &nbsp;<i class="v">A</i> = [1 0; 1 1; 1 2], <i class="v">b</i> = (6, 0, 0). AᵀA = [3 3; 3 5], Aᵀ<i class="v">b</i> = (6, 0). From 3<i class="v">C</i> + 3<i class="v">D</i> = 6 and 3<i class="v">C</i> + 5<i class="v">D</i> = 0: <i class="v">D</i> = −3, <i class="v">C</i> = 5. <b>Line <i class="v">y</i> = 5 − 3<i class="v">t</i></b>; <i class="v">e</i> = (1, −2, 1); <i class="v">S</i> = 6; checks 1 − 2 + 1 = 0 and 0 − 2 + 2 = 0.</p>
+<p><b>Challenge:</b> add a <i class="v">t</i>² column (fit <i class="v">C</i> + <i class="v">Dt</i> + <i class="v">Et</i>²). Three unknowns and three points means a parabola passes through all of them: 6 − 9<i class="v">t</i> + 3<i class="v">t</i>², with <i class="v">e</i> = <b>0</b>. Why: <i class="v">b</i> is now in Col <i class="v">A</i>, so “least squares” gives the exact solution. This is a preview of exit ticket Q4.</p>
+
+<h3>3.6 Applications: same method, different <i class="v">A</i> (A, while B, C and D mark)</h3>
+<p>The point of this block: least squares is one machine, and choosing the columns of <i class="v">A</i> is how you aim it at a new problem. Students already built <i class="v">A</i> for a line; now they build it for three real situations. They only choose the columns (no arithmetic), so 90 seconds is enough, and the three markers get a full three minutes.</p>
+<table>
+<tr><th style="width:30%">Situation (slide 15, handout Part 6)</th><th style="width:24%">Model</th><th>Columns of <i class="v">A</i> (slide 16)</th></tr>
+<tr><td>1. A thrown ball: height <i class="v">h</i> measured at several times <i class="v">t</i></td><td><i class="v">h</i> ≈ <i class="v">C</i> + <i class="v">Dt</i> + <i class="v">Et</i>²</td><td>1, <i class="v">t</i>, <i class="v">t</i>². A curve, but still linear in the unknowns <i class="v">C</i>, <i class="v">D</i>, <i class="v">E</i>, so the same method works.</td></tr>
+<tr><td>2. A quiz score from practice problems <i class="v">p</i> and separate days studied <i class="v">d</i></td><td>score ≈ <i class="v">C</i> + <i class="v">Dp</i> + <i class="v">Ed</i></td><td>1, <i class="v">p</i>, <i class="v">d</i>. Two inputs fit a plane instead of a line (the classroom video shows it). This is multiple regression.</td></tr>
+<tr><td>3. Exponential growth, e.g. bacteria or app users over time</td><td><i class="v">y</i> ≈ <i class="v">C</i>e<sup><i class="v">kt</i></sup></td><td>Not linear yet. Take ln: ln <i class="v">y</i> ≈ ln <i class="v">C</i> + <i class="v">kt</i>. Columns 1, <i class="v">t</i>, and <i class="v">b</i> holds ln <i class="v">y</i>. The unknowns become ln <i class="v">C</i> and <i class="v">k</i>.</td></tr>
+</table>
+<p><b>Where it runs every day (slide 16, one sentence each):</b></p>
+<ul>
+<li><b>GPS.</b> Your phone measures its distance to more satellites than it strictly needs. The extra equations never agree exactly, so the receiver takes the best fit as its position, using a linearized version repeated a few times.</li>
+<li><b>Astronomy.</b> In 1801 the dwarf planet Ceres was lost in the Sun’s glare. Gauss predicted where it would reappear, and it was found there; he later published least squares as his method for fitting orbits.</li>
+<li><b>Spreadsheets and machine learning.</b> A “trendline” in Excel or Google Sheets, and every linear-regression model, is this exact calculation with more rows and columns.</li>
+</ul>
+<p><b>Closing caution (one sentence):</b> a fitted line describes the data; it doesn’t prove cause. Students who already understand the material may both work more problems <i>and</i> score higher.</p>
+<p class="small muted">If we are ahead, play the 53-second clip (1:30–2:23 of <code>least-squares-classroom.mp4</code>) after the reveal: it shows situation 2’s plane, an outlier dragging a line, and the same caution.</p>
+
+<!-- ============================================================ -->
+<h2>4. Board plan</h2>
+<table>
+<tr><th style="width:33%">Zone 1 (left): “What should ‘best’ mean?”</th><th style="width:34%">Zone 2 (centre): key steps</th><th>Zone 3 (right): leaderboard, then tally</th></tr>
+<tr><td>Student ideas, verbatim, with names (B, from 3:30). Circle the squares idea when slide 5 lands.</td>
+<td>Data table → system → <i class="v">Ax</i> = <i class="v">b</i> (B, hook)<br>BEST ⇔ <i class="v">e</i> ⟂ columns of <i class="v">A</i> (A, 9:15)<br>Aᵀ<i class="v">e</i> = 0 → AᵀA<span class="xh">x</span> = Aᵀ<i class="v">b</i> (D, DI 2)<br>Worked example and answer 50 + 10<i class="v">t</i> (D)</td>
+<td>Leaderboard: pair · <i class="v">S</i> · <i class="v">C</i> · <i class="v">D</i> (A, 6:00–9:15). Erased at 18:30; C draws the exit-ticket tally grid: Q1–Q4 × number correct and the most common wrong answer.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 class="page-break">5. Slide outline</h2>
+<table>
+<tr><th style="width:5%">#</th><th style="width:11%">Time</th><th>Content</th><th style="width:8%">Lead</th></tr>
+<tr><td>1</td><td>before 0:00</td><td>Title, plus “Grab a handout and pair up with your neighbour.”</td><td>—</td></tr>
+<tr><td>2</td><td>0:00</td><td>Three classmates: hours vs. score scatter. “One line through all three?”</td><td>A</td></tr>
+<tr><td>3</td><td>1:30</td><td>The system, its matrix form <i class="v">Ax</i> = <i class="v">b</i>, and the contradiction (<i class="v">D</i> = 1 vs. <i class="v">D</i> = 19)</td><td>A</td></tr>
+<tr><td>4</td><td>2:45</td><td>Turn-and-talk prompt with a 45-second timer</td><td>A</td></tr>
+<tr><td>5</td><td>3:30</td><td>Two terrible lines whose errors add to 0 (figure in 3.2) → squares</td><td>A</td></tr>
+<tr><td>6</td><td>4:30</td><td>Definitions: residual <i class="v">e</i> = <i class="v">b</i> − <i class="v">Ax</i>, least-squares solution</td><td>A</td></tr>
+<tr><td>7</td><td>5:30</td><td>Beat the Line: QR code, link, rules, 5-minute timer</td><td>B</td></tr>
+<tr><td>8</td><td>8:30</td><td>“Nobody beat 54. Read us your checks.” Then reveal: <i class="v">e</i>·(column 1) = 0 and <i class="v">e</i>·(column 2) = 0</td><td>B</td></tr>
+<tr><td>9</td><td>10:30</td><td>The picture: plane Col <i class="v">A</i>, <i class="v">b</i>, <i class="v">p</i> = <i class="v">A</i><span class="xh">x</span>, <i class="v">e</i> (figure in 3.4)</td><td>C</td></tr>
+<tr><td>10</td><td>11:15</td><td>Derivation and the normal-equations theorem</td><td>C</td></tr>
+<tr><td>11</td><td>12:15</td><td>“Compute AᵀA and Aᵀ<i class="v">b</i>” with a 60-second timer</td><td>C</td></tr>
+<tr><td>12</td><td>13:15</td><td>Solution, the line 50 + 10<i class="v">t</i>, the residuals and <i class="v">S</i> = 54; uniqueness theorem</td><td>C</td></tr>
+<tr><td>13</td><td>16:00</td><td>Your turn: (0, 6), (1, 0), (2, 0), plus the challenge; timer. The answer builds in at 17:50.</td><td>D</td></tr>
+<tr><td>14</td><td>18:30</td><td>Exit ticket instructions and a 3½-minute timer</td><td>D</td></tr>
+<tr><td>15</td><td>22:00</td><td>Same method, different <i class="v">A</i>: three situations, pick the columns (90-second timer)</td><td>A</td></tr>
+<tr><td>16</td><td>24:00</td><td>The answers, where least squares runs every day, and the causation caution</td><td>A</td></tr>
+<tr><td>17</td><td>25:00</td><td>Debrief: the four questions and correct answers (the tally goes on the board)</td><td>D</td></tr>
+<tr><td>18</td><td>29:00</td><td>Three takeaways and the self-check</td><td>D</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>6. Adapting in real time</h2>
+<table>
+<tr><th style="width:32%">If we see…</th><th>We do…</th></tr>
+<tr><td>We are more than 1 minute behind at 10:30</td><td>C skips the physical model and goes straight to the derivation. D cuts the practice to “set up AᵀA and Aᵀ<i class="v">b</i> only” and reveals the solve. The exit ticket and debrief are never cut.</td></tr>
+<tr><td>We are ahead</td><td>Run the parabola challenge with the whole class, or ask: “Why does the best line pass through (2, 70)?” In the applications block, play the 53-second classroom clip after the reveal.</td></tr>
+<tr><td>We are behind at 22:00</td><td>A does only situation 1 with the class, then the one-sentence uses. The markers still need until 25:00, so the block keeps its length.</td></tr>
+<tr><td>Blank faces at “<i class="v">b</i> is not in Col <i class="v">A</i>”</td><td>Switch to the picture early. With the card and pencil: “Every <i class="v">Ax</i> lives on this card. Our <i class="v">b</i> is the pencil tip, off the card.”</td></tr>
+<tr><td>Desmos pairs stuck at high <i class="v">S</i> after 2 minutes</td><td>B announces a hint to the whole room: “Set <i class="v">D</i> = 10 and tune only <i class="v">C</i>.”</td></tr>
+<tr><td>Students mix up <span class="xh">x</span> and <i class="v">A</i><span class="xh">x</span></td><td>“<span class="xh">x</span> = (<i class="v">C</i>, <i class="v">D</i>) is the recipe, and it lives in ℝ². <i class="v">A</i><span class="xh">x</span> is the three predicted scores, and it lives in ℝ³, next to <i class="v">b</i>.”</td></tr>
+<tr><td>“Where did the Aᵀ come from?”</td><td>Write Aᵀ<i class="v">e</i> with the rows of Aᵀ visible: its two rows are the columns of <i class="v">A</i>, so each entry of Aᵀ<i class="v">e</i> is one check number.</td></tr>
+<tr><td>A calculus student says “just take derivatives”</td><td>Agree, and show that it's the same thing: ∂<i class="v">S</i>/∂<i class="v">C</i> = −2Σ<i class="v">e</i>ᵢ = 0 is check 1, and ∂<i class="v">S</i>/∂<i class="v">D</i> = −2Σ<i class="v">t</i>ᵢ<i class="v">e</i>ᵢ = 0 is check 2.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>7. Questions every member must be able to answer</h2>
+<table class="small">
+<tr><th style="width:30%">Question</th><th>Answer</th></tr>
+<tr><td>Why squares, not absolute values?</td><td>Squares can't cancel, they give a smooth function with one minimum and a formula, and the sum of squares is the squared length ‖<i class="v">e</i>‖², so geometry applies. Absolute values (“least absolute deviations”) are less pulled by outliers, but there is no closed-form answer.</td></tr>
+<tr><td>Why vertical distances, not perpendicular distance to the line?</td><td>We predict <i class="v">y</i> from <i class="v">t</i>, so the error is in <i class="v">y</i>. Fitting perpendicular distances is a different method (total least squares, related to PCA).</td></tr>
+<tr><td>Why is AᵀA invertible when the columns are independent?</td><td>If AᵀA<i class="v">x</i> = 0 then <i class="v">x</i>ᵀAᵀA<i class="v">x</i> = ‖<i class="v">Ax</i>‖² = 0, so <i class="v">Ax</i> = 0, so <i class="v">x</i> = 0 by independence.</td></tr>
+<tr><td>What if the columns are dependent?</td><td>There are infinitely many least-squares solutions <span class="xh">x</span>, but they all give the same projection <i class="v">p</i> = <i class="v">A</i><span class="xh">x</span>.</td></tr>
+<tr><td>If <i class="v">Ax</i> = <i class="v">b</i> is consistent, what does least squares give?</td><td>The exact solution, with <i class="v">e</i> = 0. Least squares extends ordinary solving; it doesn't replace it.</td></tr>
+<tr><td>Is this the same as linear regression in statistics?</td><td>Yes. Ordinary least squares regression is exactly this calculation, and more variables just means more columns in <i class="v">A</i>.</td></tr>
+<tr><td>Can it fit curves?</td><td>Yes, as long as the model is linear in the unknowns: a parabola uses columns 1, <i class="v">t</i>, <i class="v">t</i>².</td></tr>
+<tr><td>Is fitting ln <i class="v">y</i> the same as fitting <i class="v">y</i>?</td><td>Not exactly. It makes the squared errors in ln <i class="v">y</i> smallest, which weighs percentage misses equally. It’s the standard first fit for growth data; fitting <i class="v">y</i> itself needs an iterative (nonlinear) method.</td></tr>
+<tr><td>Is there a matrix that does the projection?</td><td><i class="v">P</i> = <i class="v">A</i>(AᵀA)⁻¹Aᵀ, so <i class="v">p</i> = <i class="v">Pb</i> (when the columns are independent).</td></tr>
+<tr><td>Do computers really solve AᵀA<span class="xh">x</span> = Aᵀ<i class="v">b</i>?</td><td>For small problems, yes. Large or nearly dependent problems use a QR factorization (§6.4–6.5) because it is numerically safer, but the answer is the same.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>8. Assessment: exit ticket, marking and debrief</h2>
+<p>Four questions, 10 points, 3½ minutes. Each question targets one misconception, so the tally shows what the class actually understands, not just what it remembers. The full student copy, worked answers, point rubric and tally sheet are in <code>Exit-Ticket-Answer-Key.pdf</code>.</p>
+<table>
+<tr><th style="width:6%">Q</th><th style="width:28%">Tests</th><th style="width:22%">Correct answer</th><th>Misconception it catches</th></tr>
+<tr><td>1</td><td>What least squares minimizes, and what <span class="xh">x</span> vs. <i class="v">A</i><span class="xh">x</span> mean (Objective 1)</td><td>(B) <i class="v">A</i><span class="xh">x</span> is the vector in Col <i class="v">A</i> closest to <i class="v">b</i></td><td>(C) confuses <span class="xh">x</span> with <i class="v">A</i><span class="xh">x</span>. (D) thinks the plain sum of errors is minimized. (A) thinks <i class="v">A</i><span class="xh">x</span> = <i class="v">b</i>.</td></tr>
+<tr><td>2</td><td>Using orthogonality as a test, with no formula given (Objective 2)</td><td>No: <i class="v">e</i>·<b>1</b> = 2 ≠ 0</td><td>Judging a fit by “small errors” instead of by <i class="v">e</i> ⟂ Col <i class="v">A</i>.</td></tr>
+<tr><td>3</td><td>Setting up and solving the normal equations (Objective 3)</td><td><i class="v">y</i> = 3 + 2.5<i class="v">t</i></td><td>Writing <i class="v">AA</i>ᵀ (a 3 × 3 matrix), sign slips with <i class="v">t</i> = −1, or solving <i class="v">Ax</i> = <i class="v">b</i> directly.</td></tr>
+<tr><td>4</td><td>Least squares when the system is consistent (transfer, Objective 1)</td><td>False: it gives the exact solution, with <i class="v">e</i> = 0</td><td>Thinking least squares is a separate “approximate” method rather than a generalization.</td></tr>
+</table>
+
+<h3>Live marking (22:00–25:00)</h3>
+<p>Answers go in a column of boxes on the right edge of the ticket, so B, C and D (about 8 tickets each) mark only those boxes in the first pass, putting tally marks on the sheet in the key. C then copies the totals to Zone 3. Full marking, a score out of 10 and one line of written feedback per ticket happen after class, and tickets come back next class.</p>
+
+<h3>Debrief decision rule (D, 25:00–29:00)</h3>
+<table>
+<tr><th style="width:22%">Class result</th><th>Action</th></tr>
+<tr><td>≥ 80% correct</td><td>10 seconds: “Nearly everyone got this. Here's the one-line reason it's right.”</td></tr>
+<tr><td>50–79%</td><td>45 seconds: name the most common wrong answer (from the tally) and run its pitfall script below.</td></tr>
+<tr><td>&lt; 50%</td><td>90 seconds: re-teach with a different representation (card and pencil, or the Desmos checks), then a 60-second partner fix with A and B circulating.</td></tr>
+</table>
+<table class="small" style="break-inside:avoid">
+<tr><th style="width:6%">Q</th><th>Pitfall script</th></tr>
+<tr><td>1</td><td>“<span class="xh">x</span> is just (<i class="v">C</i>, <i class="v">D</i>), two numbers. It can't be ‘close to <i class="v">b</i>’, which has three entries. The thing that's close to <i class="v">b</i> is <i class="v">A</i><span class="xh">x</span>, the predictions. And if you picked (D), remember slide 5: two awful lines had error sum zero.”</td></tr>
+<tr><td>2</td><td>“Small errors don't make a fit best. The test is perpendicularity: dot <i class="v">e</i> with each column. 2 − 1 + 1 = 2 ≠ 0, so there's a better line. We don't even need to know what it is.”</td></tr>
+<tr><td>3</td><td>“Check the shape: AᵀA has to be 2 × 2, one row and column per unknown. If yours was 3 × 3, you multiplied in the wrong order. And watch the −1: Aᵀ<i class="v">b</i>’s second entry is (−1)(1) + 0(2) + 1(6) = 5.”</td></tr>
+<tr><td>4</td><td>“If <i class="v">b</i> is already in Col <i class="v">A</i>, the closest point to <i class="v">b</i> is <i class="v">b</i> itself, so <i class="v">e</i> = 0 and <span class="xh">x</span> is the exact solution. The practice challenge did exactly this.”</td></tr>
+</table>
+<p><b>Data synthesis line for the close:</b> “As a class you got ___% overall. Your strongest objective was ___. The thing to review is ___, and Part ___ of the handout is the place to do it.”</p>
+
+<!-- ============================================================ -->
+<h2>9. Rehearsal checklist</h2>
+<ul>
+<li>Two full timed run-throughs with a stopwatch; note where we finish each block against the schedule.</li>
+<li>Each member rehearses their lead block <b>and</b> their swap partner's block (Section 1).</li>
+<li>Test the Desmos link on two phones and one laptop. Print the six fallback cards.</li>
+<li>Do one practice round of live marking: three people mark and tally 24 sample tickets in under 3 minutes.</li>
+<li>A rehearses the applications block, including the three one-sentence uses, in under 3 minutes. Cue the optional clip.</li>
+<li>Quiz each other on Section 7 until everyone can answer every question without notes.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 class="page-break">Appendix A: Handout answers</h2>
+<table class="small">
+<tr><th style="width:22%">Handout part</th><th>Answer</th></tr>
+<tr><td>Part 1: system</td><td><i class="v">C</i> + 1<i class="v">D</i> = 63, <i class="v">C</i> + 2<i class="v">D</i> = 64, <i class="v">C</i> + 3<i class="v">D</i> = 83. <i class="v">A</i> = [1 1; 1 2; 1 3], <i class="v">x</i> = (<i class="v">C</i>, <i class="v">D</i>), <i class="v">b</i> = (63, 64, 83).</td></tr>
+<tr><td>Part 1: why no solution</td><td>Eq 2 − eq 1 gives <i class="v">D</i> = 1, but eq 3 − eq 2 gives <i class="v">D</i> = 19. Equivalently, <i class="v">b</i> is not in Col <i class="v">A</i>.</td></tr>
+<tr><td>Part 2: definitions</td><td><i class="v">e</i> = <i class="v">b</i> − <i class="v">Ax</i>; <span class="xh">x</span> minimizes ‖<i class="v">b</i> − <i class="v">Ax</i>‖² (the sum of squared errors). The plain sum fails because positive and negative errors cancel.</td></tr>
+<tr><td>Part 3: Desmos</td><td>Lowest <i class="v">S</i> = 54 at <i class="v">C</i> = 50, <i class="v">D</i> = 10. There both checks are 0, so <i class="v">e</i> is perpendicular to both columns of <i class="v">A</i>.</td></tr>
+<tr><td>Part 4: theorem</td><td>Aᵀ<i class="v">e</i> = <b>0</b>; Aᵀ(<i class="v">b</i> − <i class="v">A</i><span class="xh">x</span>) = 0; AᵀA<span class="xh">x</span> = Aᵀ<i class="v">b</i>. Independent columns: AᵀA is invertible and <span class="xh">x</span> = (AᵀA)⁻¹Aᵀ<i class="v">b</i>.</td></tr>
+<tr><td>Part 4: worked example</td><td>AᵀA = [3 6; 6 14], Aᵀ<i class="v">b</i> = (210, 440), <i class="v">C</i> = 50, <i class="v">D</i> = 10, <i class="v">y</i> = 50 + 10<i class="v">t</i>, <i class="v">e</i> = (3, −6, 3), <i class="v">S</i> = 54.</td></tr>
+<tr><td>Part 5: your turn</td><td>AᵀA = [3 3; 3 5], Aᵀ<i class="v">b</i> = (6, 0), <i class="v">y</i> = 5 − 3<i class="v">t</i>, <i class="v">e</i> = (1, −2, 1), checks 0 and 0.</td></tr>
+<tr><td>Part 5: challenge</td><td><i class="v">y</i> = 6 − 9<i class="v">t</i> + 3<i class="v">t</i>², <i class="v">e</i> = 0, because three unknowns and three points means <i class="v">b</i> is in Col <i class="v">A</i>.</td></tr>
+<tr><td>Part 6: applications</td><td>(1) 1, <i class="v">t</i>, <i class="v">t</i>²; (2) 1, <i class="v">p</i>, <i class="v">d</i>; (3) take ln: columns 1, <i class="v">t</i>, with ln <i class="v">y</i> in <i class="v">b</i>.</td></tr>
+</table>
+
+<h2>Bibliography</h2>
+<div class="small" style="padding-left:18pt; text-indent:-18pt">
+<p>Anthropic. (2026). <i>Claude</i> (Opus 5.5) [Large language model]. https://claude.ai <span class="muted">— Used to draft this lesson plan, the handout, the exit ticket and answer key, the diagrams, and the narration scripts and animation code for both explainer videos. The group checked all mathematics and edited the materials.</span></p>
+<p>Desmos Studio PBC. (n.d.). <i>Desmos graphing calculator</i> [Computer software]. https://www.desmos.com/calculator</p>
+<p>hexgrad. (2025). <i>Kokoro-82M</i> [Text-to-speech model]. Hugging Face. https://huggingface.co/hexgrad/Kokoro-82M <span class="muted">— Narration voice for the videos, run locally through the Voicebox app.</span></p>
+<p><i>HyperFrames</i> (Version 0.9.59) [Computer software]. (2026). <span class="muted">— Renders the HTML animations of both explainer videos to video.</span></p>
+<p>Lay, D. C., Lay, S. R., &amp; McDonald, J. J. (2021). <i>Linear algebra and its applications</i> (6th ed.). Pearson. <span class="muted">— §6.5 Least-Squares Problems; §6.6 Applications to Linear Models.</span></p>
+<p>Legendre, A.-M. (1805). <i>Nouvelles méthodes pour la détermination des orbites des comètes</i>. Firmin Didot.</p>
+<p>Stigler, S. M. (1981). Gauss and the invention of least squares. <i>The Annals of Statistics, 9</i>(3), 465–474.</p>
+<p>Strang, G. (2023). <i>Introduction to linear algebra</i> (6th ed.). Wellesley-Cambridge Press. <span class="muted">— §4.3 Least Squares Approximations.</span></p>
+</div>
+</body></html>

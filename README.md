@@ -1,0 +1,27 @@
+# Least Squares: the best answer to a system with no answer
+
+A 30-minute peer-taught linear algebra lesson (Chapter 6, Topic 8), with two explainer videos.
+
+## Lesson materials (`lesson/`)
+
+| File | What it is |
+|---|---|
+| `Lesson-Plan.pdf` | Minute-by-minute plan, roles, examples, activities, assessment, bibliography |
+| `Handout.pdf` | Two-page student notesheet |
+| `Exit-Ticket.pdf` | Four-question check for understanding (print one per student) |
+| `Exit-Ticket-Answer-Key.pdf` | Worked answers, marking rubric and live tally sheet |
+| `desmos/` | The "Beat the Line" Desmos graph: build script, test script and screenshots |
+
+The PDFs are built from `lesson/src/*.html`. To rebuild after editing: `sh lesson/build.sh` (uses a headless Chrome). Diagrams come from `lesson/make_figs.py`.
+
+The slide deck is a Claude Slides artifact, kept separately.
+
+## Videos
+
+| Folder | Video |
+|---|---|
+| `film/` | `least-squares.mp4`: 3-minute explainer of least squares, from the inconsistent system to the normal equations |
+| `classroom/` | `least-squares-classroom.mp4`: 2½-minute companion on running a class "best study habits" fit |
+| root | `least_squares.mp4`: an earlier matplotlib version (`least_squares.py`, notes in `explanation.md`) |
+
+Both films are HyperFrames compositions (HTML rendered to video), narrated with the Kokoro "Michael" voice through Voicebox. The classroom film's data is illustrative.

@@ -1,0 +1,87 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #sg-svg { position: absolute; inset: 0; }
+    .ax { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+    .tick { fill: var(--muted); font: 400 28px var(--font-label); }
+    .axt { font: italic 400 36px var(--font-display); }
+    .panel { position: absolute; left: 1180px; width: 680px; font-family: var(--font-label); color: var(--ink); }
+    .note { font: 400 30px var(--font-label); color: var(--muted); }
+    .bar { height: 46px; border-radius: 6px; transform-origin: left center; }
+    .blab { font: 400 30px var(--font-label); margin: 34px 0 10px; display: flex; justify-content: space-between; width: 560px; }
+  </style>
+  <div id="root" data-composition-id="single" data-width="1920" data-height="1080">
+    <svg id="sg-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <path class="ax" d="M170 940 H1090" />
+      <path class="ax" d="M170 940 V110" />
+      <g id="sg-xt-h"></g>
+      <g id="sg-xt-p" opacity="0"></g>
+      <text class="tick" x="150" y="950" text-anchor="end">0</text>
+      <text class="tick" x="150" y="550" text-anchor="end">50</text>
+      <text class="tick" x="150" y="150" text-anchor="end">100</text>
+      <text id="sg-xl-h" class="axt" x="1090" y="1040" text-anchor="end" fill="#8FD17E">hours studied</text>
+      <text id="sg-xl-p" class="axt" x="1090" y="1040" text-anchor="end" fill="#5EC8E8" opacity="0">practice problems worked</text>
+      <text class="axt" x="196" y="128" fill="#8A9099">quiz score</text>
+      <text class="tick" x="1050" y="128" text-anchor="end">illustrative data</text>
+      <g id="sg-res" stroke="#FF6B5B" stroke-width="2" opacity="0"></g>
+      <line id="sg-line" stroke="#A99BFF" stroke-width="5" stroke-linecap="round" opacity="0" />
+      <g id="sg-dots" fill="#F4C542" opacity="0.9"></g>
+    </svg>
+
+    <div class="panel" style="top: 190px">
+      <div id="sg-head" class="note" style="opacity: 0">left over: total of squared errors</div>
+      <div id="sg-b1" style="opacity: 0">
+        <div class="blab"><span style="color: var(--hours)">hours</span><span>8,155</span></div>
+        <div id="sg-bar1" class="bar" style="width: 507px; background: var(--hours)"></div>
+      </div>
+      <div id="sg-b2" style="opacity: 0">
+        <div class="blab"><span style="color: var(--problems)">practice problems</span><span>4,838</span></div>
+        <div id="sg-bar2" class="bar" style="width: 301px; background: var(--problems)"></div>
+      </div>
+      <div id="sg-win" class="note" style="opacity: 0; margin-top: 44px; color: var(--data); font-size: 32px">smaller leftover → better fit</div>
+      <div id="sg-r2" class="note" style="opacity: 0; margin-top: 16px">explains 20% vs 53% of the spread in scores</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const DUR = 23.27, L = window.CL, F = L.D.fits, tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+      const PH = L.stage(0, 10), PP = L.stage(0, 45);
+      L.xTicks("sg-xt-h", PH, [0, 2, 4, 6, 8, 10]);
+      L.xTicks("sg-xt-p", PP, [0, 10, 20, 30, 40]);
+      const dots = L.spawn("sg-dots", "circle", L.R.length, { r: 10 });
+      const res = L.spawn("sg-res", "line", L.R.length, {});
+      const fH = L.lineF(F.hours[0]), fP = L.lineF(F.problems[0]);
+      const state = { t: 0 };
+      function draw() {
+        const u = L.seg(state.t, 8.2, 1.5);                       // hours → problems
+        L.R.forEach((r, i) => {
+          const x = L.lerp(PH.X(r.h), PP.X(r.p), u), yf = L.lerp(fH(r.h), fP(r.p), u);
+          L.attrs(dots[i], { cx: x, cy: PH.Y(r.y) });
+          L.attrs(res[i], { x1: x, x2: x, y1: PH.Y(r.y), y2: PH.Y(yf) });
+        });
+        L.attrs(L.$("sg-line"), {
+          x1: 170, y1: L.lerp(PH.Y(fH(0)), PP.Y(fP(0)), u),
+          x2: 1050, y2: L.lerp(PH.Y(fH(10)), PP.Y(fP(45)), u),
+        });
+      }
+      tl.to(state, { t: DUR, duration: DUR, ease: "none", onUpdate: draw }, 0);
+
+      tl.fromTo("#sg-line", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 5.0);
+      tl.fromTo("#sg-res", { opacity: 0 }, { opacity: 0.6, duration: 0.5 }, 5.6);
+      ink("#sg-head", 6.0); ink("#sg-b1", 6.3);
+      tl.fromTo("#sg-bar1", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 6.3);
+      // swap the axis to practice problems
+      tl.to(["#sg-xt-h", "#sg-xl-h"], { opacity: 0, duration: 0.3 }, 8.1);
+      tl.fromTo(["#sg-xt-p", "#sg-xl-p"], { opacity: 0 }, { opacity: 1, duration: 0.4 }, 8.3);
+      ink("#sg-b2", 11.9);
+      tl.fromTo("#sg-bar2", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 11.9);
+      ink("#sg-win", 18.5);
+      tl.to("#sg-bar2", { boxShadow: "0 0 0 4px #F4C542", duration: 0.2 }, 18.5);
+      ink("#sg-r2", 19.6);
+      draw();
+      window.__timelines["single"] = tl;
+    })();
+  </script>
+</template>

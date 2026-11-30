@@ -1,0 +1,98 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #mu-svg { position: absolute; inset: 0; }
+    .lab { font: 400 30px var(--font-label); }
+    .panel { position: absolute; left: 1170px; width: 700px; font-family: var(--font-display); color: var(--ink); }
+    .note { font: 400 30px var(--font-label); color: var(--muted); }
+    .m { font-size: 50px; white-space: nowrap; }
+    .m i { font-style: italic; }
+    .cols { display: inline-grid; grid-template-columns: repeat(3, 100px); text-align: center; vertical-align: middle;
+            border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); border-radius: 8px; padding: 6px 4px;
+            font-size: 42px; line-height: 1.15; }
+    .xh { position: relative; display: inline-block; }
+    .xh::after { content: "\02C6"; position: absolute; left: 0.18em; top: -0.32em; font-style: normal; }
+    #mu-box { display: inline-block; border: 4px solid var(--data); border-radius: 14px; padding: 16px 32px; color: var(--data); font-size: 70px; }
+    sup { font-size: 0.55em; }
+  </style>
+  <div id="root" data-composition-id="multi" data-width="1920" data-height="1080">
+    <svg id="mu-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <g id="mu-floor">
+        <polygon id="mu-floorp" fill="rgba(236,238,232,0.04)" stroke="#8A9099" stroke-width="2" />
+        <path id="mu-grid" stroke="#8A9099" stroke-width="1" fill="none" opacity="0.5" />
+        <line id="mu-yax" stroke="#ECEEE8" stroke-width="3" stroke-linecap="round" />
+        <text id="mu-lp" class="lab" fill="#5EC8E8">practice problems →</text>
+        <text id="mu-ld" class="lab" fill="#F29E4C">days studied →</text>
+        <text id="mu-ly" class="lab" fill="#8A9099">quiz score</text>
+      </g>
+      <polygon id="mu-plane" fill="rgba(169,155,255,0.16)" stroke="#A99BFF" stroke-width="2.5" opacity="0" />
+      <path id="mu-pgrid" stroke="#A99BFF" stroke-width="1" fill="none" opacity="0" />
+      <g id="mu-res" stroke="#FF6B5B" stroke-width="2.5" opacity="0"></g>
+      <g id="mu-dots" fill="#F4C542"></g>
+      <text class="lab" x="160" y="1010" fill="#8A9099">illustrative data</text>
+    </svg>
+
+    <div class="panel" style="top: 150px">
+      <div id="mu-eq" class="m" style="opacity: 0; font-size: 46px">score ≈ <i>C</i> + <i>D</i><sub>1</sub>·<span style="color: var(--problems)">problems</span><br />&emsp;&emsp;&emsp;&ensp;+ <i>D</i><sub>2</sub>·<span style="color: var(--days)">days</span></div>
+      <div id="mu-A" class="m" style="opacity: 0; margin-top: 50px"><i>A</i> =
+        <span class="cols"><span style="color: var(--model)">1</span><span style="color: var(--problems)"><i>p</i></span><span style="color: var(--days)"><i>d</i></span>
+          <span style="color: var(--model)">1</span><span style="color: var(--problems)"><i>p</i></span><span style="color: var(--days)"><i>d</i></span>
+          <span style="color: var(--model)">⋮</span><span style="color: var(--problems)">⋮</span><span style="color: var(--days)">⋮</span></span></div>
+      <div style="margin-top: 50px"><span id="mu-box" style="opacity: 0"><i>A</i><sup>T</sup><i>A</i>&thinsp;<i class="xh">x</i> = <i>A</i><sup>T</sup><i>b</i></span></div>
+      <div id="mu-r2" class="note" style="opacity: 0; margin-top: 26px">two habits together explain 61%<br />of the spread (one alone: 53%)</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const DUR = 26.03, L = window.CL, c = L.D.fits.plane[0], tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+      // world: X = problems 0–40, Z = days 1–7, Y = score 0–100, each mapped to −0.5…0.5
+      const W = (p, d, y) => [p / 40 - 0.5, y / 100 - 0.5, (d - 1) / 6 - 0.5];
+      const plane = (p, d) => c[0] + c[1] * p + c[2] * d;
+      const dots = L.spawn("mu-dots", "circle", L.R.length, { r: 9, opacity: 0 });
+      const res = L.spawn("mu-res", "line", L.R.length, {});
+      const state = { t: 0 };
+      function draw() {
+        const t = state.t, th = (-38 + 0.45 * t) * Math.PI / 180, ph = (24 * Math.PI) / 180, S = 640, cx = 600, cy = 600;
+        const pr = ([X, Y, Z]) => {
+          const x = X * Math.cos(th) - Z * Math.sin(th), z = X * Math.sin(th) + Z * Math.cos(th);
+          return [cx + S * x, cy - S * (Y * Math.cos(ph) + z * Math.sin(ph))];
+        };
+        const pt = (p, d, y) => pr(W(p, d, y)).join(",");
+        L.attrs(L.$("mu-floorp"), { points: [pt(0, 1, 0), pt(40, 1, 0), pt(40, 7, 0), pt(0, 7, 0)].join(" ") });
+        let g = "";
+        for (let k = 0; k <= 4; k++) g += `M${pt(k * 10, 1, 0)}L${pt(k * 10, 7, 0)}`;
+        for (let k = 1; k <= 7; k++) g += `M${pt(0, k, 0)}L${pt(40, k, 0)}`;
+        L.attrs(L.$("mu-grid"), { d: g });
+        const y0 = pr(W(0, 1, 0)), y1 = pr(W(0, 1, 100));
+        L.attrs(L.$("mu-yax"), { x1: y0[0], y1: y0[1], x2: y1[0], y2: y1[1] });
+        const lp = pr(W(20, 1, 0)), ld = pr(W(40, 4, 0));
+        L.attrs(L.$("mu-lp"), { x: lp[0] - 120, y: lp[1] + 52 });
+        L.attrs(L.$("mu-ld"), { x: ld[0] + 22, y: ld[1] + 30 });
+        L.attrs(L.$("mu-ly"), { x: y1[0] - 70, y: y1[1] - 18 });
+        L.attrs(L.$("mu-plane"), { points: [pt(0, 1, plane(0, 1)), pt(40, 1, plane(40, 1)), pt(40, 7, plane(40, 7)), pt(0, 7, plane(0, 7))].join(" ") });
+        let pg = "";
+        for (let k = 1; k < 4; k++) pg += `M${pt(k * 10, 1, plane(k * 10, 1))}L${pt(k * 10, 7, plane(k * 10, 7))}`;
+        for (let k = 2; k < 7; k++) pg += `M${pt(0, k, plane(0, k))}L${pt(40, k, plane(40, k))}`;
+        L.attrs(L.$("mu-pgrid"), { d: pg });
+        L.R.forEach((r, i) => {
+          const a = pr(W(r.p, r.d, r.y)), b = pr(W(r.p, r.d, plane(r.p, r.d)));
+          L.attrs(dots[i], { cx: a[0], cy: a[1], opacity: t > 2.6 + i * 0.07 ? 0.95 : 0 });
+          L.attrs(res[i], { x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
+        });
+      }
+      tl.to(state, { t: DUR, duration: DUR, ease: "none", onUpdate: draw }, 0);
+
+      ink("#mu-eq", 3.0);
+      tl.fromTo("#mu-plane", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 9.3);
+      tl.fromTo("#mu-pgrid", { opacity: 0 }, { opacity: 0.4, duration: 0.8 }, 9.5);
+      tl.fromTo("#mu-res", { opacity: 0 }, { opacity: 0.85, duration: 0.6 }, 13.6);
+      ink("#mu-A", 15.9);
+      tl.fromTo("#mu-box", { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.2, ease: "power4.in" }, 17.42);
+      ink("#mu-r2", 21.6);
+      draw();
+      window.__timelines["multi"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,12 @@
+# caches and drafts that can be regenerated
+_build/
+film/renders/
+.hyperframes/
+.voice-cache/
+.gstack/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+hook.cache.json
+.waveform-cache/

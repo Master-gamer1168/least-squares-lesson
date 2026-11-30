@@ -1,0 +1,44 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #ou-svg { position: absolute; inset: 0; }
+    .step { font: 400 56px var(--font-display); }
+    .sub { font: 400 30px var(--font-label); }
+    #ou-title { position: absolute; left: 0; right: 0; top: 130px; text-align: center; font: 400 76px var(--font-display); color: var(--ink); }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+    <svg id="ou-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <line id="ou-fit" stroke="#A99BFF" stroke-width="5" stroke-linecap="round" pathLength="100"
+            stroke-dasharray="100 120" stroke-dashoffset="110" />
+      <g id="ou-res" stroke="#FF6B5B" stroke-width="3" opacity="0"></g>
+      <g id="ou-s0" opacity="0"><circle r="16" fill="#F4C542" /><text class="step" fill="#ECEEE8" text-anchor="middle" y="90">survey</text><text class="sub" fill="#8A9099" text-anchor="middle" y="136">quiz + 4 habits</text></g>
+      <g id="ou-s1" opacity="0"><circle r="16" fill="#F4C542" /><text class="step" fill="#ECEEE8" text-anchor="middle" y="90">stack</text><text class="sub" fill="#8A9099" text-anchor="middle" y="136">rows of A and b</text></g>
+      <g id="ou-s2" opacity="0"><circle r="16" fill="#F4C542" /><text class="step" fill="#ECEEE8" text-anchor="middle" y="90">solve</text><text class="sub" fill="#8A9099" text-anchor="middle" y="136">AᵀA x̂ = Aᵀb</text></g>
+      <g id="ou-s3" opacity="0"><circle r="16" fill="#F4C542" /><text class="step" fill="#ECEEE8" text-anchor="middle" y="90">question</text><text class="sub" fill="#8A9099" text-anchor="middle" y="136">pattern, or cause?</text></g>
+    </svg>
+    <div id="ou-title" style="opacity: 0">Least squares <span style="color: var(--data)">in the classroom</span></div>
+  </div>
+  <script>
+    (() => {
+      const L = window.CL, tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+      // four stations as four data points, and the least-squares line through them
+      const xs = [330, 750, 1170, 1590], ys = [740, 600, 590, 420];
+      xs.forEach((x, i) => L.$(`ou-s${i}`).setAttribute("transform", `translate(${x},${ys[i]})`));
+      const n = 4, sx = xs.reduce((a, v) => a + v, 0), sy = ys.reduce((a, v) => a + v, 0);
+      const sxx = xs.reduce((a, v) => a + v * v, 0), sxy = xs.reduce((a, v, i) => a + v * ys[i], 0);
+      const m = (n * sxy - sx * sy) / (n * sxx - sx * sx), k = (sy - m * sx) / n;
+      L.attrs(L.$("ou-fit"), { x1: 200, y1: k + m * 200, x2: 1720, y2: k + m * 1720 });
+      const res = L.spawn("ou-res", "line", 4, {});
+      xs.forEach((x, i) => L.attrs(res[i], { x1: x, x2: x, y1: ys[i], y2: k + m * x }));
+
+      [[3.05, 0], [3.68, 1], [4.2, 2], [5.05, 3]].forEach(([t, i]) =>
+        tl.fromTo(`#ou-s${i}`, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, t));
+      tl.fromTo("#ou-fit", { attr: { "stroke-dashoffset": 110 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.0, ease: "power2.inOut" }, 6.5);
+      tl.fromTo("#ou-res", { opacity: 0 }, { opacity: 0.8, duration: 0.4 }, 7.4);
+      ink("#ou-title", 0.3, 0.3);
+      window.__timelines["outro"] = tl;
+    })();
+  </script>
+</template>

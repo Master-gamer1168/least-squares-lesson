@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "createdAt": "2026-11-30T12:52:18.515Z",
+        "reason": "Claude: print handouts use system Helvetica for labels only (body is Charter) so PDFs build without font files; same call made earlier in lesson/.impeccable"
+      },
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "lesson/src/lesson-plan.html"
+        ],
+        "createdAt": "2026-11-30T12:52:18.531Z",
+        "reason": "Claude: 20pt title on a printed page, not a viewport hero"
+      }
+    ]
+  }
+}

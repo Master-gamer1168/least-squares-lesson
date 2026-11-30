@@ -1,0 +1,100 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #ca-svg { position: absolute; inset: 0; }
+    .ax { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+    .tick { fill: var(--muted); font: 400 28px var(--font-label); }
+    .axt { font: italic 400 36px var(--font-display); }
+    .node { font: 400 52px var(--font-display); }
+    .lab { font: 400 30px var(--font-label); }
+    .note { font: 400 30px var(--font-label); color: var(--muted); }
+    #ca-sq { position: absolute; left: 1220px; top: 250px; font-family: var(--font-display); color: var(--ink); }
+    .sq { border: 3px solid var(--err); background: rgba(255, 107, 91, 0.22); }
+  </style>
+  <div id="root" data-composition-id="caution" data-width="1920" data-height="1080">
+    <svg id="ca-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <defs>
+        <marker id="ca-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#ECEEE8" />
+        </marker>
+      </defs>
+      <g id="ca-plot">
+        <path class="ax" d="M170 940 H1090" />
+        <path class="ax" d="M170 940 V110" />
+        <g id="ca-xt"></g>
+        <text class="tick" x="150" y="950" text-anchor="end">0</text>
+        <text class="tick" x="150" y="550" text-anchor="end">50</text>
+        <text class="tick" x="150" y="150" text-anchor="end">100</text>
+        <text class="axt" x="1090" y="1040" text-anchor="end" fill="#8FD17E">hours studied</text>
+        <text class="axt" x="196" y="128" fill="#8A9099">quiz score</text>
+        <text class="tick" x="1050" y="128" text-anchor="end">illustrative data</text>
+        <g id="ca-dots" fill="#F4C542" opacity="0.9"></g>
+        <line id="ca-line" stroke="#A99BFF" stroke-width="5" stroke-linecap="round" />
+        <line id="ca-omiss" stroke="#FF6B5B" stroke-width="4" opacity="0" />
+        <circle id="ca-out" r="12" fill="#FF6B5B" opacity="0" />
+        <circle id="ca-ring" r="26" fill="none" stroke="#FF6B5B" stroke-width="3" opacity="0" />
+      </g>
+      <g id="ca-dia" opacity="0">
+        <text id="ca-n0" class="node" x="960" y="300" text-anchor="middle" fill="#ECEEE8" opacity="0">prior skill</text>
+        <text class="node" x="560" y="700" text-anchor="middle" fill="#5EC8E8">practice problems</text>
+        <text class="node" x="1360" y="700" text-anchor="middle" fill="#F4C542">quiz score</text>
+        <path id="ca-a0" d="M800 685 H1180" stroke="#ECEEE8" stroke-width="4" stroke-dasharray="14 12" fill="none" marker-end="url(#ca-arr)" />
+        <text id="ca-q" x="990" y="660" text-anchor="middle" class="node" fill="#FF6B5B">?</text>
+        <path id="ca-a1" d="M890 330 L620 640" stroke="#ECEEE8" stroke-width="4" fill="none" marker-end="url(#ca-arr)" opacity="0" />
+        <path id="ca-a2" d="M1030 330 L1300 640" stroke="#ECEEE8" stroke-width="4" fill="none" marker-end="url(#ca-arr)" opacity="0" />
+        <text id="ca-d1" class="lab" x="960" y="860" text-anchor="middle" fill="#F4C542" opacity="0">it describes our class</text>
+        <text id="ca-d2" class="lab" x="960" y="920" text-anchor="middle" fill="#8A9099" opacity="0">it doesn't prescribe a habit</text>
+      </g>
+    </svg>
+
+    <div id="ca-sq" style="opacity: 0">
+      <div style="display: flex; align-items: flex-end; gap: 70px">
+        <div><div id="ca-big" class="sq" style="width: 300px; height: 300px"></div>
+          <div style="font-size: 48px; margin-top: 18px">10<sup style="font-size: 0.55em">2</sup> = 100</div></div>
+        <div><div id="ca-small" class="sq" style="width: 30px; height: 30px; opacity: 0"></div>
+          <div id="ca-one" style="font-size: 48px; margin-top: 18px; opacity: 0">1<sup style="font-size: 0.55em">2</sup> = 1</div></div>
+      </div>
+      <div id="ca-100" style="font-size: 64px; margin-top: 50px; color: var(--err); opacity: 0">100× the pull</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const DUR = 26.07, L = window.CL, F = L.D.fits, O = L.D.outlier, tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+      const P = L.stage(0, 10);
+      L.xTicks("ca-xt", P, [0, 2, 4, 6, 8, 10]);
+      const dots = L.spawn("ca-dots", "circle", L.R.length, { r: 10 });
+      L.R.forEach((r, i) => L.attrs(dots[i], { cx: P.X(r.h), cy: P.Y(r.y) }));
+      const [ox, oy] = O.point;
+      // the outlier drops in from above
+      L.attrs(L.$("ca-out"), { cx: P.X(ox), cy: P.Y(oy) });
+      L.attrs(L.$("ca-ring"), { cx: P.X(ox), cy: P.Y(oy) });
+      const state = { t: 0 };
+      function draw() {
+        const u = L.seg(state.t, 6.4, 1.9), a = F.hours[0], b = O.fit[0];
+        const f = (x) => L.lerp(a[0], b[0], u) + L.lerp(a[1], b[1], u) * x;
+        L.attrs(L.$("ca-line"), { x1: P.X(0), y1: P.Y(f(0)), x2: P.X(10), y2: P.Y(f(10)) });
+        L.attrs(L.$("ca-omiss"), { x1: P.X(ox), x2: P.X(ox), y1: P.Y(oy), y2: P.Y(f(ox)) });
+      }
+      tl.to(state, { t: DUR, duration: DUR, ease: "none", onUpdate: draw }, 0);
+
+      tl.fromTo("#ca-out", { opacity: 0, y: -260 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.in" }, 5.0);
+      tl.fromTo("#ca-ring", { opacity: 1, scale: 0.6, transformOrigin: "50% 50%" }, { opacity: 0, scale: 1.8, duration: 0.7, ease: "power2.out", immediateRender: false }, 5.5);
+      tl.fromTo("#ca-omiss", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 5.7);
+      // a miss of ten vs a miss of one
+      ink("#ca-sq", 9.9, 0.3);
+      tl.fromTo("#ca-big", { scale: 0, transformOrigin: "0% 100%" }, { scale: 1, duration: 0.6, ease: "expo.out" }, 9.9);
+      ink("#ca-100", 11.5);
+      ink("#ca-small", 13.5); ink("#ca-one", 13.6);
+      // a pattern is not a cause
+      tl.to(["#ca-plot", "#ca-sq"], { opacity: 0, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, 15.0);
+      ink("#ca-dia", 15.6, 0.3);
+      ink("#ca-n0", 17.4); ink("#ca-a1", 17.6, 0.3); ink("#ca-a2", 17.8, 0.3);
+      ink("#ca-d1", 21.4);
+      ink("#ca-d2", 23.8);
+      draw();
+      window.__timelines["caution"] = tl;
+    })();
+  </script>
+</template>

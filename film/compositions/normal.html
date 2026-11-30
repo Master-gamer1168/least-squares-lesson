@@ -1,0 +1,124 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #nm-svg { position: absolute; inset: 0; }
+    .lab { font: italic 400 46px var(--font-display); }
+    .lab2 { font: 400 30px var(--font-label); }
+    .panel { position: absolute; left: 1040px; width: 820px; font-family: var(--font-display); color: var(--ink); }
+    .m { font-size: 58px; line-height: 1.25; white-space: nowrap; }
+    .m i { font-style: italic; }
+    .note { font: 400 30px var(--font-label); color: var(--muted); }
+    .col { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle;
+           border-left: 3px solid currentColor; border-right: 3px solid currentColor; border-radius: 6px;
+           padding: 2px 14px; line-height: 1.08; font-size: 46px; }
+    .mat { display: inline-grid; grid-template-columns: auto auto; column-gap: 26px; vertical-align: middle;
+           border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); border-radius: 6px;
+           padding: 4px 18px; line-height: 1.08; font-size: 50px; }
+    #nm-box { display: inline-block; border: 4px solid var(--data); border-radius: 14px; padding: 18px 36px;
+              color: var(--data); font-size: 84px; }
+    sup { font-size: 0.55em; }
+    .xh { position: relative; display: inline-block; }
+    .xh::after { content: "\02C6"; position: absolute; left: 0.18em; top: -0.32em; font-style: normal; }
+  </style>
+  <div id="root" data-composition-id="normal" data-width="1920" data-height="1080">
+    <svg id="nm-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <defs><clipPath id="nm-clip"><rect x="0" y="0" width="980" height="1080" /></clipPath></defs>
+      <g clip-path="url(#nm-clip)">
+        <polygon id="nm-plane" fill="rgba(169,155,255,0.12)" stroke="#A99BFF" stroke-width="2" />
+        <path id="nm-grid" stroke="#A99BFF" stroke-width="1" fill="none" opacity="0.35" />
+        <g><line id="nm-b-line" stroke="#F4C542" stroke-width="6" stroke-linecap="round" /><polygon id="nm-b-head" fill="#F4C542" /></g>
+        <g id="nm-a1" opacity="0"><line id="nm-a1-line" stroke="#5EC8E8" stroke-width="6" stroke-linecap="round" /><polygon id="nm-a1-head" fill="#5EC8E8" /></g>
+        <g id="nm-a2" opacity="0"><line id="nm-a2-line" stroke="#8FD17E" stroke-width="6" stroke-linecap="round" /><polygon id="nm-a2-head" fill="#8FD17E" /></g>
+        <polyline id="nm-ra" fill="none" stroke="#ECEEE8" stroke-width="3" />
+        <g><line id="nm-e-line" stroke="#FF6B5B" stroke-width="6" stroke-linecap="round" /><polygon id="nm-e-head" fill="#FF6B5B" /></g>
+        <circle id="nm-p" r="10" fill="#ECEEE8" />
+        <text id="nm-lb-b" class="lab" fill="#F4C542">b</text>
+        <text id="nm-lb-e" class="lab" fill="#FF6B5B">e</text>
+        <text id="nm-lb-a1" class="lab2" fill="#5EC8E8" opacity="0">column of ones</text>
+        <text id="nm-lb-a2" class="lab2" fill="#8FD17E" opacity="0">column of hours</text>
+      </g>
+      <!-- a right angle in two dimensions: [2,1] and [−1,2] -->
+      <g id="nm-sketch" opacity="0">
+        <line x1="1180" y1="420" x2="1301" y2="359" stroke="#ECEEE8" stroke-width="5" stroke-linecap="round" />
+        <polygon points="1318,350 1290,354 1300,374" fill="#ECEEE8" />
+        <line x1="1180" y1="420" x2="1120" y2="299" stroke="#ECEEE8" stroke-width="5" stroke-linecap="round" />
+        <polygon points="1112,282 1110,312 1130,302" fill="#ECEEE8" />
+        <polyline points="1196,412 1188,396 1172,404" fill="none" stroke="#ECEEE8" stroke-width="2.5" />
+        <text x="1330" y="352" class="lab2" fill="#ECEEE8">[2, 1]</text>
+        <text x="1010" y="290" class="lab2" fill="#ECEEE8">[−1, 2]</text>
+      </g>
+    </svg>
+
+    <div class="panel" style="top: 470px">
+      <div id="nm-d1" class="m" style="opacity: 0">2 × (−1) + 1 × 2</div>
+      <div id="nm-d2" class="m" style="opacity: 0">= <span style="color: var(--data)">0</span>&nbsp;<span class="note">so they meet at a right angle</span></div>
+    </div>
+
+    <div class="panel" style="top: 170px">
+      <div id="nm-t1" class="m" style="opacity: 0"><i style="color: var(--err)">e</i> · <span class="col" style="color: var(--ones)"><span>1</span><span>1</span><span>1</span></span> = 0</div>
+      <div id="nm-t2" class="m" style="opacity: 0; margin-top: 30px"><i style="color: var(--err)">e</i> · <span class="col" style="color: var(--hours)"><span>1</span><span>2</span><span>3</span></span> = 0</div>
+    </div>
+
+    <div class="panel" style="top: 120px">
+      <div id="nm-A" class="m" style="opacity: 0"><i>A</i> =
+        <span class="mat"><span style="color: var(--ones)">1</span><span style="color: var(--hours)">1</span><span style="color: var(--ones)">1</span><span style="color: var(--hours)">2</span><span style="color: var(--ones)">1</span><span style="color: var(--hours)">3</span></span>
+        <span class="note">&nbsp;its columns</span></div>
+      <div id="nm-s1" class="m" style="opacity: 0; margin-top: 36px"><i>A</i><sup>T</sup><i style="color: var(--err)">e</i> = 0</div>
+      <div id="nm-s2" class="m" style="opacity: 0"><i>A</i><sup>T</sup>(<i style="color: var(--data)">b</i> − <i>A</i><i class="xh">x</i>) = 0</div>
+      <div style="margin-top: 34px"><span id="nm-box" style="opacity: 0"><i>A</i><sup>T</sup><i>A</i>&thinsp;<i class="xh">x</i> = <i>A</i><sup>T</sup><i>b</i></span></div>
+      <div id="nm-name" class="note" style="opacity: 0; margin-top: 18px; color: var(--data)">the normal equation</div>
+      <div id="nm-count" class="note" style="opacity: 0; margin-top: 18px">2 equations · 2 unknowns · <span style="color: var(--ink)">1 answer</span></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const DUR = 33.3, L = window.LS, tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+      const out = (sel, t, d = 0.25) => tl.to(sel, { opacity: 0, filter: "blur(6px)", duration: d, ease: "power2.in" }, t);
+
+      const state = { t: 0 };
+      function draw() {
+        // the zoomed 3D still from the last scene, slowly orbiting (4° a second)
+        const cam = { tgt: L.add(L.P, L.mul(L.E, 0.5)), s: 40, cx: 500, cy: 560, phi: -0.18 - 0.012 * state.t };
+        const pr = L.projector(cam), O = pr([0, 0, 0]);
+        L.floor("nm", pr, cam.tgt, 10, 7);
+        const bs = pr(L.Bv), ps = pr(L.P);
+        L.arrow("nm-b", O, bs, 30);
+        L.arrow("nm-e", ps, bs, 28);
+        L.rightAngle("nm-ra", pr, 22 / cam.s);
+        L.attrs(L.$("nm-p"), { cx: ps[0], cy: ps[1] });
+        const a1 = pr(L.add(L.P, L.mul(L.unit([1, 1, 1]), 5))), a2 = pr(L.add(L.P, L.mul(L.unit([1, 2, 3]), 5)));
+        L.arrow("nm-a1", ps, a1, 24);
+        L.arrow("nm-a2", ps, a2, 24);
+        L.attrs(L.$("nm-lb-b"), { x: bs[0] + 18, y: bs[1] - 14 });
+        L.attrs(L.$("nm-lb-e"), { x: (ps[0] + bs[0]) / 2 + 18, y: (ps[1] + bs[1]) / 2 });
+        L.attrs(L.$("nm-lb-a1"), { x: a1[0] + 14, y: a1[1] + 34 });
+        L.attrs(L.$("nm-lb-a2"), { x: a2[0] - 60, y: a2[1] - 22 });
+      }
+      tl.to(state, { t: DUR, duration: DUR, ease: "none", onUpdate: draw }, 0);
+
+      // the right-angle test, on a small example
+      ink("#nm-sketch", 0.8, 0.4);
+      ink("#nm-d1", 3.0);
+      ink("#nm-d2", 6.5);
+      out(["#nm-sketch", "#nm-d1", "#nm-d2"], 10.6);
+      // e against both directions of the plane
+      ink("#nm-a1", 11.8, 0.3); ink("#nm-lb-a1", 14.3);
+      ink("#nm-t1", 14.3);
+      ink("#nm-a2", 12.3, 0.3); ink("#nm-lb-a2", 16.05);
+      ink("#nm-t2", 16.05);
+      out(["#nm-t1", "#nm-t2"], 18.1);
+      // as matrices, then rearranged into the normal equation
+      ink("#nm-A", 18.6);
+      ink("#nm-s1", 21.7);
+      ink("#nm-s2", 22.75);
+      tl.fromTo("#nm-box", { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.2, ease: "power4.in" }, 24.24);
+      ink("#nm-name", 24.6);
+      ink("#nm-count", 29.2);
+
+      draw();
+      window.__timelines["normal"] = tl;
+    })();
+  </script>
+</template>

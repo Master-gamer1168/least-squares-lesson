@@ -1,0 +1,74 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #in-svg { position: absolute; inset: 0; }
+    .ax { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+    .tick { fill: var(--muted); font: 400 28px var(--font-label); }
+    .axt { fill: var(--muted); font: italic 400 36px var(--font-display); }
+    .panel { position: absolute; left: 1180px; width: 680px; font-family: var(--font-display); color: var(--ink); }
+    .note { font: 400 32px var(--font-label); color: var(--muted); }
+  </style>
+  <div id="root" data-composition-id="intro" data-width="1920" data-height="1080">
+    <svg id="in-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <path class="ax" d="M170 940 H1090" />
+      <path class="ax" d="M170 940 V110" />
+      <g id="in-xt"></g>
+      <text class="tick" x="150" y="950" text-anchor="end">0</text>
+      <text class="tick" x="150" y="550" text-anchor="end">50</text>
+      <text class="tick" x="150" y="150" text-anchor="end">100</text>
+      <text class="axt" x="1090" y="1040" text-anchor="end">hours studied</text>
+      <text class="axt" x="196" y="128">score</text>
+      <line id="in-line" stroke="#A99BFF" stroke-width="5" stroke-linecap="round" />
+      <g id="in-dots" fill="#F4C542"></g>
+      <g id="in-three" fill="#F4C542"></g>
+      <text id="in-illu" class="tick" x="1050" y="128" text-anchor="end" opacity="0">illustrative data</text>
+    </svg>
+
+    <div id="in-title" class="panel" style="top: 360px">
+      <div style="font-size: 92px; line-height: 1.02">Least squares<br />in the classroom</div>
+      <div class="note" style="margin-top: 26px">an in-class experiment</div>
+    </div>
+    <div class="panel" style="top: 300px">
+      <div id="in-q" style="opacity: 0; font-size: 80px; line-height: 1.1">What's the <span id="in-best">best way</span> to study linear algebra?</div>
+      <div id="in-how" class="note" style="opacity: 0; margin-top: 40px">fit lines to the class's own answers</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const DUR = 15.03, L = window.CL, tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+      const P = L.stage(0, 10);
+      L.xTicks("in-xt", P, [0, 2, 4, 6, 8, 10]);
+      const THREE = [[1, 63], [2, 64], [3, 83]];
+      const three = L.spawn("in-three", "circle", 3, { r: 13 });
+      THREE.forEach(([x, y], i) => L.attrs(three[i], { cx: P.X(x), cy: P.Y(y) }));
+      const dots = L.spawn("in-dots", "circle", L.R.length, { r: 10, opacity: 0 });
+
+      // the last film's line, then each of the 30 students bursts out of one of its three points
+      const state = { t: 0 };
+      function draw() {
+        const t = state.t;
+        L.R.forEach((r, i) => {
+          const u = L.seg(t, 4.0 + (i % 10) * 0.05, 1.3), src = THREE[i % 3];
+          L.attrs(dots[i], {
+            cx: L.lerp(P.X(src[0]), P.X(r.h), u), cy: L.lerp(P.Y(src[1]), P.Y(r.y), u),
+            opacity: t > 4.0 + (i % 10) * 0.05 ? 0.9 : 0,
+          });
+        });
+        // last film's three points pop in, then its line draws through them
+        const f = L.lineF([50, 10]), fade = 1 - L.seg(t, 4.2, 0.8), g = L.seg(t, 2.4, 1.0);
+        L.attrs(L.$("in-line"), { x1: P.X(0), y1: P.Y(f(0)), x2: P.X(3.5 * g), y2: P.Y(f(3.5 * g)), opacity: g > 0 ? fade : 0 });
+        Array.from(three).forEach((c, i) => c.setAttribute("opacity", Math.min(L.seg(t, 0.3 + i * 0.5, 0.3), fade)));
+      }
+      tl.to(state, { t: DUR, duration: DUR, ease: "none", onUpdate: draw }, 0);
+      ink("#in-illu", 5.2);
+      tl.to("#in-title", { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power2.in" }, 6.5);
+      ink("#in-q", 6.9, 0.3);
+      tl.to("#in-best", { color: "#F4C542", duration: 0.25 }, 9.1);
+      ink("#in-how", 11.6);
+      draw();
+      window.__timelines["intro"] = tl;
+    })();
+  </script>
+</template>

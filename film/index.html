@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/ls.js"></script>
+    <style>
+      :root {
+        --ground: #171a1f;
+        --ink: #eceee8;
+        --muted: #8a9099;
+        --data: #f4c542;
+        --err: #ff6b5b;
+        --model: #a99bff;
+        --ones: #5ec8e8;
+        --hours: #8fd17e;
+        --font-display: "EB Garamond", serif;
+        --font-label: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { width: 100%; height: 100%; position: relative; font-family: var(--font-display); color: var(--ink); }
+      /* chalkboard fibre: static noise, 4% */
+      #board {
+        position: absolute; inset: 0; opacity: 0.04;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>");
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="184.66" data-width="1920" data-height="1080">
+      <div id="board"></div>
+
+      <div id="plot" data-composition-id="plot" data-composition-src="compositions/plot.html"
+           data-start="0" data-duration="43.27" data-track-index="1" data-track-kind="graphics"
+           data-width="1920" data-height="1080"></div>
+      <div id="squares" data-composition-id="squares" data-composition-src="compositions/squares.html"
+           data-start="43.27" data-duration="23.87" data-track-index="1" data-track-kind="graphics"
+           data-width="1920" data-height="1080"></div>
+      <div id="space" data-composition-id="space" data-composition-src="compositions/space.html"
+           data-start="67.14" data-duration="37.75" data-track-index="1" data-track-kind="graphics"
+           data-width="1920" data-height="1080"></div>
+      <div id="normal" data-composition-id="normal" data-composition-src="compositions/normal.html"
+           data-start="104.89" data-duration="33.3" data-track-index="1" data-track-kind="graphics"
+           data-width="1920" data-height="1080"></div>
+      <div id="solve" data-composition-id="solve" data-composition-src="compositions/solve.html"
+           data-start="138.19" data-duration="23.2" data-track-index="1" data-track-kind="graphics"
+           data-width="1920" data-height="1080"></div>
+      <div id="outro" data-composition-id="outro" data-composition-src="compositions/outro.html"
+           data-start="161.39" data-duration="23.27" data-track-index="1" data-track-kind="graphics"
+           data-width="1920" data-height="1080"></div>
+
+      <!-- narration: Voicebox "Michael" (tools/voice.py) -->
+      <audio id="vo-plot" class="clip" src="assets/voice/plot.wav" data-start="0" data-duration="42.4" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo-squares" class="clip" src="assets/voice/squares.wav" data-start="43.27" data-duration="23.0" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo-space" class="clip" src="assets/voice/space.wav" data-start="67.14" data-duration="36.9" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo-normal" class="clip" src="assets/voice/normal.wav" data-start="104.89" data-duration="32.4" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo-solve" class="clip" src="assets/voice/solve.wav" data-start="138.19" data-duration="22.3" data-track-index="2" data-volume="1"></audio>
+      <audio id="vo-outro" class="clip" src="assets/voice/outro.wav" data-start="161.39" data-duration="22.4" data-track-index="2" data-volume="1"></audio>
+
+      <!-- effects: each placed so its peak lands one frame after its picture -->
+      <audio id="sfx-pop-1" class="clip" src="assets/sfx/pop.mp3" data-start="2.89" data-duration="0.72" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx-pop-2" class="clip" src="assets/sfx/pop.mp3" data-start="4.64" data-duration="0.72" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx-pop-3" class="clip" src="assets/sfx/pop.mp3" data-start="6.46" data-duration="0.72" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx-stamp" class="clip" src="assets/sfx/impact-bass-2.mp3" data-start="32.44" data-duration="2.5" data-track-index="3" data-volume="0.3"></audio>
+      <audio id="sfx-whoosh-1" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="67.02" data-duration="0.57" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx-angle" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="97.24" data-duration="2.1" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx-riser" class="clip" src="assets/sfx/riser.mp3" data-start="126.29" data-duration="3.1" data-fade-out="0.2" data-track-index="3" data-volume="0.25"></audio>
+      <audio id="sfx-impact" class="clip" src="assets/sfx/impact-bass-2.mp3" data-start="127.26" data-duration="2.5" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx-whoosh-2" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="138.07" data-duration="0.57" data-track-index="3" data-volume="0.35"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

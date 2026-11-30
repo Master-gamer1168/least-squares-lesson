@@ -1,0 +1,83 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #sv-svg { position: absolute; inset: 0; }
+    .ax { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+    .tick { fill: var(--muted); font: 400 28px var(--font-label); }
+    .axt { fill: var(--muted); font: italic 400 36px var(--font-display); }
+    .miss { stroke: var(--err); stroke-width: 4; stroke-linecap: round; }
+    .el { fill: var(--err); font: 400 34px var(--font-display); }
+    .panel { position: absolute; left: 1170px; width: 720px; font-family: var(--font-display); color: var(--ink); }
+    .m { font-size: 50px; line-height: 1.2; white-space: nowrap; }
+    .m i { font-style: italic; }
+    .mat { display: inline-grid; column-gap: 22px; vertical-align: middle; border-left: 3px solid currentColor;
+           border-right: 3px solid currentColor; border-radius: 6px; padding: 2px 14px; line-height: 1.08; font-size: 46px; }
+    .note { font: 400 30px var(--font-label); color: var(--muted); }
+    .ok { color: var(--data); }
+    sup { font-size: 0.55em; }
+  </style>
+  <div id="root" data-composition-id="solve" data-width="1920" data-height="1080">
+    <svg id="sv-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <path class="ax" d="M170 940 H1090" />
+      <path class="ax" d="M170 940 V110" />
+      <line class="ax" x1="421.4" y1="940" x2="421.4" y2="954" /><text class="tick" x="421.4" y="992" text-anchor="middle">1</text>
+      <line class="ax" x1="672.9" y1="940" x2="672.9" y2="954" /><text class="tick" x="672.9" y="992" text-anchor="middle">2</text>
+      <line class="ax" x1="924.3" y1="940" x2="924.3" y2="954" /><text class="tick" x="924.3" y="992" text-anchor="middle">3</text>
+      <text class="tick" x="150" y="950" text-anchor="end">40</text>
+      <line class="ax" x1="156" y1="780" x2="170" y2="780" /><text class="tick" x="146" y="790" text-anchor="end">50</text>
+      <line class="ax" x1="156" y1="620" x2="170" y2="620" /><text class="tick" x="146" y="630" text-anchor="end">60</text>
+      <line class="ax" x1="156" y1="460" x2="170" y2="460" /><text class="tick" x="146" y="470" text-anchor="end">70</text>
+      <line class="ax" x1="156" y1="300" x2="170" y2="300" /><text class="tick" x="146" y="310" text-anchor="end">80</text>
+      <line class="ax" x1="156" y1="140" x2="170" y2="140" /><text class="tick" x="146" y="150" text-anchor="end">90</text>
+      <text class="axt" x="1090" y="1040" text-anchor="end">hours studied</text>
+      <text class="axt" x="196" y="128">score</text>
+      <!-- the least-squares line 50 + 10t, drawn on as chalk -->
+      <line id="sv-line" x1="170" y1="780" x2="1050" y2="220" stroke="#A99BFF" stroke-width="5" stroke-linecap="round"
+            pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" />
+      <line id="sv-miss-0" class="miss" x1="421.4" y1="620" x2="421.4" y2="572" opacity="0" />
+      <line id="sv-miss-1" class="miss" x1="672.9" y1="460" x2="672.9" y2="556" opacity="0" />
+      <line id="sv-miss-2" class="miss" x1="924.3" y1="300" x2="924.3" y2="252" opacity="0" />
+      <text id="sv-el-0" class="el" x="405" y="606" text-anchor="end" opacity="0">+3</text>
+      <text id="sv-el-1" class="el" x="656" y="518" text-anchor="end" opacity="0">−6</text>
+      <text id="sv-el-2" class="el" x="908" y="286" text-anchor="end" opacity="0">+3</text>
+      <circle cx="421.4" cy="572" r="13" fill="#F4C542" />
+      <circle cx="672.9" cy="556" r="13" fill="#F4C542" />
+      <circle cx="924.3" cy="252" r="13" fill="#F4C542" />
+      <text id="sv-eqn" x="560" y="360" fill="#A99BFF" style="font: italic 400 46px var(--font-display)" opacity="0">score ≈ 50 + 10 × hours</text>
+    </svg>
+
+    <div class="panel" style="top: 120px">
+      <div id="sv-ata" class="m" style="opacity: 0"><i>A</i><sup>T</sup><i>A</i> =
+        <span class="mat" style="grid-template-columns: auto auto; color: var(--model)"><span>3</span><span>6</span><span>6</span><span>14</span></span>
+        &nbsp;<i>A</i><sup>T</sup><i>b</i> =
+        <span class="mat" style="grid-template-columns: auto; color: var(--data)"><span>210</span><span>440</span></span></div>
+      <div id="sv-x" class="m" style="opacity: 0; margin-top: 40px"><i>C</i> = <span class="ok">50</span><span id="sv-d" style="opacity: 0">,&nbsp;&nbsp;<i>D</i> = <span class="ok">10</span></span></div>
+      <div id="sv-e" class="m" style="opacity: 0; margin-top: 70px"><i style="color: var(--err)">e</i> = [ 3, −6, 3 ]</div>
+      <div id="sv-c1" class="m" style="opacity: 0; margin-top: 30px"><span style="color: var(--ones)">1·</span>3 − <span style="color: var(--ones)">1·</span>6 + <span style="color: var(--ones)">1·</span>3 = <span class="ok">0</span></div>
+      <div id="sv-c2" class="m" style="opacity: 0; margin-top: 10px"><span style="color: var(--hours)">1·</span>3 − <span style="color: var(--hours)">2·</span>6 + <span style="color: var(--hours)">3·</span>3 = <span class="ok">0</span></div>
+      <div id="sv-perp" class="note" style="opacity: 0; margin-top: 22px; color: var(--data)">perpendicular to both columns ✓</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+
+      ink("#sv-ata", 0.4, 0.3);
+      ink("#sv-x", 2.4);
+      ink("#sv-d", 3.95);
+      tl.fromTo("#sv-line", { attr: { "stroke-dashoffset": 110 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.9, ease: "power2.inOut" }, 5.0);
+      ink("#sv-eqn", 7.6, 0.3);
+      [0, 1, 2].forEach((i) => {
+        tl.fromTo(`#sv-miss-${i}`, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 11.1 + i * 0.5);
+        ink(`#sv-el-${i}`, 11.2 + i * 0.5);
+      });
+      ink("#sv-e", 11.1);
+      ink("#sv-c1", 14.15);
+      ink("#sv-c2", 17.1);
+      ink("#sv-perp", 20.2);
+      window.__timelines["solve"] = tl;
+    })();
+  </script>
+</template>

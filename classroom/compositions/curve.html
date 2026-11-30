@@ -1,0 +1,86 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #cv-svg { position: absolute; inset: 0; }
+    .ax { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+    .tick { fill: var(--muted); font: 400 28px var(--font-label); }
+    .axt { font: italic 400 36px var(--font-display); }
+    .lab { font: 400 30px var(--font-label); }
+    .panel { position: absolute; left: 1180px; width: 680px; font-family: var(--font-display); color: var(--ink); }
+    .note { font: 400 30px var(--font-label); color: var(--muted); }
+    .m { font-size: 58px; white-space: nowrap; }
+    .m i { font-style: italic; }
+    .cols { display: inline-grid; grid-template-columns: repeat(3, 110px); text-align: center; vertical-align: middle;
+            border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); border-radius: 8px; padding: 6px 4px;
+            font-size: 44px; line-height: 1.15; }
+    sup { font-size: 0.55em; }
+    .cols sup { font-size: 0.7em; }
+  </style>
+  <div id="root" data-composition-id="curve" data-width="1920" data-height="1080">
+    <svg id="cv-svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <path class="ax" d="M170 940 H1090" />
+      <path class="ax" d="M170 940 V110" />
+      <g id="cv-xt"></g>
+      <text class="tick" x="150" y="950" text-anchor="end">0</text>
+      <text class="tick" x="150" y="550" text-anchor="end">50</text>
+      <text class="tick" x="150" y="150" text-anchor="end">100</text>
+      <text class="axt" x="1090" y="1040" text-anchor="end" fill="#E88BC4">hours of sleep</text>
+      <text class="axt" x="196" y="128" fill="#8A9099">quiz score</text>
+      <text class="tick" x="1050" y="128" text-anchor="end">illustrative data</text>
+      <g id="cv-dots" fill="#F4C542" opacity="0.9"></g>
+      <path id="cv-fit" fill="none" stroke="#A99BFF" stroke-width="5" stroke-linecap="round" opacity="0" />
+      <path id="cv-more" fill="none" stroke="#A99BFF" stroke-width="4" stroke-dasharray="10 12" opacity="0" />
+      <text id="cv-moretxt" class="lab" x="1060" y="300" text-anchor="end" fill="#ECEEE8" opacity="0">more is always better?</text>
+      <line id="cv-drop" stroke="#ECEEE8" stroke-width="2.5" stroke-dasharray="8 10" opacity="0" />
+      <circle id="cv-peak" r="14" fill="none" stroke="#F4C542" stroke-width="4" opacity="0" />
+      <text id="cv-peaktxt" class="lab" fill="#F4C542" text-anchor="middle" opacity="0">≈ 7.3 h</text>
+    </svg>
+
+    <div class="panel" style="top: 200px">
+      <div id="cv-A" class="m" style="opacity: 0"><i>A</i> =
+        <span class="cols"><span style="color: var(--model)">1</span><span style="color: var(--sleep)"><i>s</i></span><span id="cv-s2" style="color: var(--sleep); opacity: 0"><i>s</i><sup>2</sup></span>
+          <span style="color: var(--model)">1</span><span style="color: var(--sleep)"><i>s</i></span><span class="sq" style="color: var(--sleep); opacity: 0"><i>s</i><sup>2</sup></span>
+          <span style="color: var(--model)">⋮</span><span style="color: var(--sleep)">⋮</span><span class="sq" style="color: var(--sleep); opacity: 0">⋮</span></span></div>
+      <div id="cv-eq" class="m" style="opacity: 0; margin-top: 48px; font-size: 50px">score ≈ <i>C</i> + <i>D s</i> + <i>E s</i><sup>2</sup></div>
+      <div id="cv-pay" class="note" style="opacity: 0; margin-top: 48px">the peak: where extra effort<br />stops paying off</div>
+      <div id="cv-vert" class="m" style="opacity: 0; margin-top: 30px; font-size: 46px; color: var(--data)">peak at <i>s</i> = −<i>D</i> / 2<i>E</i></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const DUR = 24.82, L = window.CL, F = L.D.fits, tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+      const P = L.stage(4, 10);
+      L.xTicks("cv-xt", P, [4, 5, 6, 7, 8, 9, 10]);
+      const dots = L.spawn("cv-dots", "circle", L.R.length, { r: 10 });
+      L.R.forEach((r, i) => L.attrs(dots[i], { cx: P.X(r.s), cy: P.Y(r.y) }));
+      const fl = L.lineF(F.sleepLine[0]), fq = L.quadF(F.sleepParabola[0]), pk = L.D.sleepPeak;
+      L.attrs(L.$("cv-more"), { d: `M${P.X(10)},${P.Y(fl(10))}L${P.X(10) + 60},${P.Y(fl(10)) - 60 * (P.Y(fl(9)) - P.Y(fl(10))) / (P.X(10) - P.X(9))}` });
+      L.attrs(L.$("cv-drop"), { x1: P.X(pk), x2: P.X(pk), y1: P.Y(fq(pk)), y2: 940 });
+      L.attrs(L.$("cv-peak"), { cx: P.X(pk), cy: P.Y(fq(pk)) });
+      L.attrs(L.$("cv-peaktxt"), { x: P.X(pk), y: P.Y(fq(pk)) - 34 });
+      const state = { t: 0 };
+      function draw() {
+        const u = L.seg(state.t, 14.4, 1.4);                     // line → parabola
+        L.attrs(L.$("cv-fit"), { d: L.pathOf((x) => L.lerp(fl(x), fq(x), u), P, 4, 10) });
+      }
+      tl.to(state, { t: DUR, duration: DUR, ease: "none", onUpdate: draw }, 0);
+
+      tl.fromTo("#cv-fit", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 2.2);
+      ink("#cv-more", 4.5, 0.4);
+      ink("#cv-moretxt", 6.1);
+      tl.to(["#cv-more", "#cv-moretxt"], { opacity: 0, duration: 0.3 }, 9.6);
+      ink("#cv-A", 10.0);
+      ink("#cv-s2", 12.1); ink("#cv-A .sq", 12.1);
+      ink("#cv-eq", 13.2);
+      tl.fromTo("#cv-peak", { opacity: 0, scale: 1.8, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 15.7);
+      ink("#cv-drop", 16.0, 0.4);
+      ink("#cv-pay", 18.1);
+      ink("#cv-vert", 20.0);
+      ink("#cv-peaktxt", 22.9);
+      draw();
+      window.__timelines["curve"] = tl;
+    })();
+  </script>
+</template>

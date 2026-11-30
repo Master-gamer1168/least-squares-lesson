@@ -1,0 +1,72 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #sv-card { position: absolute; left: 110px; top: 150px; width: 560px; height: 780px; border: 3px solid var(--ink);
+               border-radius: 34px; overflow: hidden; font-family: var(--font-label); }
+    #sv-card .bar { height: 92px; border-bottom: 3px solid var(--ink); display: flex; align-items: center; padding: 0 34px;
+                    font-size: 30px; color: var(--muted); }
+    .qrow { display: flex; align-items: center; gap: 18px; padding: 0 34px; height: 112px; border-bottom: 1.5px solid #2c313a;
+            font-size: 30px; color: var(--ink); }
+    .chip { width: 20px; height: 20px; border-radius: 50%; flex: none; }
+    .qrow .ans { margin-left: auto; font: 400 44px var(--font-display); }
+    #sv-tab { position: absolute; left: 780px; top: 150px; font-family: var(--font-display); }
+    .tr { display: grid; grid-template-columns: 90px 130px 150px 120px 120px 60px 120px; height: 66px; align-items: center;
+          font-size: 46px; text-align: center; }
+    .th { font: 400 28px var(--font-label); color: var(--muted); height: 70px; }
+    .note { font: 400 30px var(--font-label); color: var(--muted); }
+    .brk { position: absolute; border: 3px solid currentColor; border-radius: 10px; }
+  </style>
+  <div id="root" data-composition-id="survey" data-width="1920" data-height="1080">
+    <div id="sv-card">
+      <div class="bar">Check-in · anonymous</div>
+      <div id="sv-q0" class="qrow" style="opacity: 0"><span class="chip" style="background: var(--data)"></span>Quiz: 5 questions<span class="ans" style="color: var(--data)">72%</span></div>
+      <div id="sv-q1" class="qrow" style="opacity: 0"><span class="chip" style="background: var(--hours)"></span>Hours studied<span class="ans" style="color: var(--hours)">6</span></div>
+      <div id="sv-q2" class="qrow" style="opacity: 0"><span class="chip" style="background: var(--problems)"></span>Practice problems<span class="ans" style="color: var(--problems)">21</span></div>
+      <div id="sv-q3" class="qrow" style="opacity: 0"><span class="chip" style="background: var(--days)"></span>Separate days studied<span class="ans" style="color: var(--days)">3</span></div>
+      <div id="sv-q4" class="qrow" style="opacity: 0"><span class="chip" style="background: var(--sleep)"></span>Hours of sleep last night<span class="ans" style="color: var(--sleep)">7.5</span></div>
+    </div>
+
+    <div id="sv-tab">
+      <div id="sv-head" class="tr th" style="opacity: 0"><span id="sv-h1" style="opacity: 0">1</span><span>hours</span><span>problems</span><span>days</span><span>sleep</span><span></span><span>score</span></div>
+      <div id="sv-rows"></div>
+      <div id="sv-more" class="note" style="opacity: 0; margin-top: 18px; padding-left: 90px">… 30 students, 30 rows</div>
+      <div id="sv-rowhi" class="brk" style="color: var(--ink); left: 76px; top: 64px; width: 790px; height: 70px; opacity: 0"></div>
+      <div id="sv-bbr" class="brk" style="color: var(--data); left: 684px; top: 64px; width: 132px; height: 412px; opacity: 0"></div>
+      <div id="sv-blab" style="position: absolute; left: 836px; top: 226px; font: italic 400 64px var(--font-display); color: var(--data); opacity: 0">b</div>
+      <div id="sv-abr" class="brk" style="color: var(--model); left: -4px; top: 64px; width: 620px; height: 412px; opacity: 0"></div>
+      <div id="sv-alab" style="position: absolute; left: -72px; top: 226px; font: italic 400 64px var(--font-display); color: var(--model); opacity: 0">A</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const L = window.CL, tl = gsap.timeline({ paused: true });
+      const ink = (sel, t, d = 0.22) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+      // the first six students, as rows (data from assets/data.js)
+      const host = L.$("sv-rows");
+      if (!host.childElementCount) L.R.slice(0, 6).forEach((r, i) => {
+        const row = document.createElement("div");
+        row.className = "tr"; row.id = `sv-r${i}`; row.style.opacity = 0;
+        row.innerHTML = `<span class="one" style="color:var(--model);opacity:0">1</span><span style="color:var(--hours)">${r.h}</span>` +
+          `<span style="color:var(--problems)">${r.p}</span><span style="color:var(--days)">${r.d}</span>` +
+          `<span style="color:var(--sleep)">${r.s}</span><span></span><span style="color:var(--data)">${r.y}</span>`;
+        host.appendChild(row);
+      });
+
+      ink("#sv-q0", 3.3);
+      // the four questions wait greyed out, then light up as each is named
+      tl.fromTo("#sv-q1, #sv-q2, #sv-q3, #sv-q4", { opacity: 0 }, { opacity: 0.28, duration: 0.4, stagger: 0.1 }, 5.8);
+      [[9.0, 1], [10.05, 2], [12.5, 3], [14.8, 4]].forEach(([t, i]) =>
+        tl.to(`#sv-q${i}`, { opacity: 1, duration: 0.22, ease: "power2.out" }, t));
+      ink("#sv-head", 17.5);
+      for (let i = 0; i < 6; i++) ink(`#sv-r${i}`, 17.7 + i * 0.12);
+      ink("#sv-more", 18.6);
+      ink("#sv-rowhi", 20.7);
+      tl.to("#sv-rowhi", { opacity: 0, duration: 0.3 }, 22.6);
+      ink("#sv-bbr", 23.3); ink("#sv-blab", 23.4);
+      ink("#sv-h1", 25.6); ink("#sv-rows .one", 25.6);
+      ink("#sv-abr", 25.7); ink("#sv-alab", 25.8);
+      window.__timelines["survey"] = tl;
+    })();
+  </script>
+</template>
