@@ -10,7 +10,7 @@ A 30-minute peer-taught linear algebra lesson (Chapter 6, Topic 8), with two exp
 | `Handout.pdf` | Two-page student notesheet |
 | `Exit-Ticket.pdf` | Four-question check for understanding (print one per student) |
 | `Exit-Ticket-Answer-Key.pdf` | Worked answers, marking rubric and live tally sheet |
-| `desmos/` | The "Beat the Line" Desmos graph: build script, test script and screenshots |
+| `desmos/` | Desmos graphs. "Beat the Line" (`build-graph.js`, desmos.com/calculator) and "Closest point = projection" (`build-projection-3d.js`, desmos.com/3d), each with a test script. To build one, paste its script into the browser console on the matching Desmos page. |
 
 The PDFs are built from `lesson/src/*.html`. To rebuild after editing: `sh lesson/build.sh` (uses a headless Chrome). Diagrams come from `lesson/make_figs.py`.
 
