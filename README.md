@@ -12,6 +12,8 @@ A 30-minute peer-taught linear algebra lesson (Chapter 6, Topic 8), with two exp
 | `Exit-Ticket-Answer-Key.pdf` | Worked answers, marking rubric and live tally sheet |
 | `desmos/` | Desmos graphs. "Beat the Line" (`build-graph.js`, desmos.com/calculator) and "Closest point = projection" (`build-projection-3d.js`, desmos.com/3d), each with a test script. To build one, paste its script into the browser console on the matching Desmos page. |
 
+`projection-app/index.html` is a standalone web app showing why the projection p is the closest point of Col A to b. Open it in any browser; it needs no server or internet.
+
 The PDFs are built from `lesson/src/*.html`. To rebuild after editing: `sh lesson/build.sh` (uses a headless Chrome). Diagrams come from `lesson/make_figs.py`.
 
 The slide deck is a Claude Slides artifact, kept separately.

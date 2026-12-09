@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Closest Point</title>
+<meta name="description" content="Drag a point around Col A and see why the projection of b is always the closest point.">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f2f2f7;
+  --label: #1c1c1e;
+  --label-2: rgba(60, 60, 67, 0.72);
+  --sep: rgba(60, 60, 67, 0.16);
+  --blue: #007aff;
+  --tint: #0062cc;
+  --tint-fill: #0062cc;
+  --green: #1e7a34;
+  --orange: #c93400;
+  --gray: #8e8e93;
+  --plane: rgba(0, 122, 255, 0.07);
+  --plane-edge: rgba(0, 122, 255, 0.38);
+  --grid: rgba(0, 122, 255, 0.12);
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-hi: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill-press: rgba(120, 120, 128, 0.22);
+  --radius: 24px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000;
+    --label: #f5f5f7;
+    --label-2: rgba(235, 235, 245, 0.7);
+    --sep: rgba(84, 84, 88, 0.6);
+    --blue: #0a84ff;
+    --tint: #409cff;
+    --tint-fill: #0062cc;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --gray: #98989d;
+    --plane: rgba(10, 132, 255, 0.1);
+    --plane-edge: rgba(10, 132, 255, 0.5);
+    --grid: rgba(10, 132, 255, 0.16);
+    --glass: rgba(44, 44, 48, 0.55);
+    --glass-edge: rgba(255, 255, 255, 0.12);
+    --glass-hi: rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+    --fill: rgba(120, 120, 128, 0.24);
+    --fill-press: rgba(120, 120, 128, 0.36);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --label: #f5f5f7;
+  --label-2: rgba(235, 235, 245, 0.7);
+  --sep: rgba(84, 84, 88, 0.6);
+  --blue: #0a84ff;
+  --tint: #409cff;
+  --tint-fill: #0062cc;
+  --green: #30d158;
+  --orange: #ff9f0a;
+  --gray: #98989d;
+  --plane: rgba(10, 132, 255, 0.1);
+  --plane-edge: rgba(10, 132, 255, 0.5);
+  --grid: rgba(10, 132, 255, 0.16);
+  --glass: rgba(44, 44, 48, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.12);
+  --glass-hi: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --fill: rgba(120, 120, 128, 0.24);
+  --fill-press: rgba(120, 120, 128, 0.36);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--label);
+  font: 400 15px/1.45 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+.app { position: relative; height: 100dvh; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
+#scene.orbiting { cursor: grabbing; }
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 0.5px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+  border-radius: var(--radius);
+}
+.title {
+  position: absolute; top: max(16px, env(safe-area-inset-top)); left: 16px;
+  padding: 12px 18px; max-width: min(420px, calc(100% - 32px));
+}
+.title h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.title p { margin: 2px 0 0; font-size: 13px; color: var(--label-2); }
+.panel {
+  position: absolute; top: 16px; right: 16px; width: 340px; max-height: calc(100% - 32px);
+  padding: 20px; display: flex; flex-direction: column; gap: 16px; overflow: auto;
+}
+.section-label { font-size: 12px; font-weight: 500; color: var(--label-2); margin: 0 0 6px 4px; }
+.list { background: var(--fill); border-radius: 14px; }
+.row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 44px; }
+.row + .row { border-top: 0.5px solid var(--sep); }
+.row .what { flex: 1; min-width: 0; }
+.row .what b { display: block; font-weight: 500; font-size: 15px; }
+.row .what span { display: block; font-size: 12px; color: var(--label-2); }
+.row .num { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.key { width: 22px; height: 0; flex: none; border-top: 2.5px solid; }
+.key.down { border-color: var(--green); border-top-style: dashed; }
+.key.along { border-color: var(--gray); border-top-style: dotted; }
+.key.yours { border-color: var(--orange); }
+.eq { background: var(--fill); border-radius: 14px; padding: 12px 14px; }
+.eq .law { font-size: 14px; color: var(--label-2); }
+.eq .vals { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.status { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--label); min-height: 42px; }
+.status svg { flex: none; margin-top: 1px; }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 0 4px; }
+.slider label { font-size: 14px; }
+.slider output { font-size: 14px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.slider input { grid-column: 1 / -1; width: 100%; height: 28px; margin: 0; accent-color: var(--orange); cursor: pointer; }
+.buttons { display: flex; gap: 10px; }
+button {
+  font: 500 15px var(--font); min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0;
+  cursor: pointer; transition: transform 160ms cubic-bezier(.3, .7, .4, 1), background-color 160ms;
+  -webkit-tap-highlight-color: transparent;
+}
+button:active { transform: scale(0.97); }
+button:focus-visible, input:focus-visible, #yhit:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.primary { flex: 1; background: var(--tint-fill); color: #fff; }
+.secondary { background: var(--fill); color: var(--tint); }
+.secondary:active { background: var(--fill-press); }
+.hint { font-size: 12px; color: var(--label-2); margin: 0 4px; }
+.svg-label { font: 600 14px var(--font); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.svg-sub { font: 500 12px var(--font); fill: var(--label-2); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 760px) {
+  body { overflow: auto; }
+  .app { height: auto; }
+  #scene { position: relative; height: 58dvh; }
+  .title { position: absolute; }
+  .panel { position: relative; inset: auto; width: auto; margin: -28px 12px 16px; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <h2 class="sr-only">b floats above the plane Col A. p is directly below b. Any other point y in Col A is farther from b, because b, p and y form a right triangle with the right angle at p.</h2>
+  <svg id="scene" role="img" aria-labelledby="scene-title">
+    <title id="scene-title">The plane Col A, the point b above it, its projection p, and a movable point y</title>
+    <g id="grid"></g>
+    <polygon id="plane" fill="var(--plane)" stroke="var(--plane-edge)" stroke-width="1"></polygon>
+    <line id="py" stroke="var(--gray)" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"></line>
+    <polyline id="ra" fill="none" stroke="var(--green)" stroke-width="1.5"></polyline>
+    <line id="bp" stroke="var(--green)" stroke-width="2.5" stroke-dasharray="7 5"></line>
+    <line id="by" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round"></line>
+    <circle id="pp" r="6" fill="var(--green)"></circle>
+    <circle id="bb" r="6.5" fill="var(--label)"></circle>
+    <circle id="yy" r="9" fill="var(--orange)" stroke="var(--bg)" stroke-width="2"></circle>
+    <circle id="yhit" r="24" fill="transparent" tabindex="0" role="button" aria-label="Point y in Col A. Drag it, or use the arrow keys to move it." style="cursor: grab; outline: none"></circle>
+    <text id="lab-col" class="svg-sub">Col A</text>
+    <text id="lab-b" class="svg-label" fill="var(--label)">b</text>
+    <text id="lab-p" class="svg-label" fill="var(--green)">p</text>
+    <text id="lab-y" class="svg-label" fill="var(--orange)">y</text>
+  </svg>
+
+  <header class="title glass">
+    <h1>Closest point in Col A</h1>
+    <p>p, directly below b, beats every other point y.</p>
+  </header>
+
+  <aside class="panel glass" aria-label="Distances and controls">
+    <div>
+      <p class="section-label">Distances</p>
+      <div class="list">
+        <div class="row"><i class="key down" aria-hidden="true"></i><div class="what"><b>|b − p|</b><span>straight down, never changes</span></div><div class="num" id="m1">3.00</div></div>
+        <div class="row"><i class="key along" aria-hidden="true"></i><div class="what"><b>|p − y|</b><span>along Col A</span></div><div class="num" id="m2">0.00</div></div>
+        <div class="row"><i class="key yours" aria-hidden="true"></i><div class="what"><b>|b − y|</b><span>your distance to b</span></div><div class="num" id="m3">0.00</div></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="section-label">Pythagoras</p>
+      <div class="eq">
+        <div class="law">|b − y|² = |b − p|² + |p − y|²</div>
+        <div class="vals" id="eqv">9.00 = 9.00 + 0.00</div>
+      </div>
+    </div>
+
+    <div class="status" id="status" aria-live="polite"></div>
+
+    <div class="slider">
+      <label for="su">Move y left or right</label><output id="ou" for="su">2.5</output>
+      <input id="su" type="range" min="-4" max="4" step="0.05" value="2.5">
+    </div>
+    <div class="slider">
+      <label for="sv">Move y front or back</label><output id="ov" for="sv">-1.5</output>
+      <input id="sv" type="range" min="-4" max="4" step="0.05" value="-1.5">
+    </div>
+
+    <div class="buttons">
+      <button class="primary" id="snap" type="button">Move y to p</button>
+      <button class="secondary" id="reset" type="button">Reset view</button>
+    </div>
+
+    <p class="hint">Drag the orange point to move y. Drag anywhere else to turn the view.</p>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const H = 3, R = 4, DEF = { yaw: -0.55, pitch: 0.42 };
+  const state = { u: 2.5, v: -1.5, yaw: DEF.yaw, pitch: DEF.pitch };
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const svg = document.getElementById("scene");
+  const $ = (id) => document.getElementById(id);
+  const theme = new URLSearchParams(location.search).get("theme");
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+
+  let view = { cx: 0, cy: 0, s: 1 };
+  function layout() {
+    const w = svg.clientWidth, h = svg.clientHeight;
+    const wide = innerWidth > 760;
+    const availW = wide ? w - 300 : w;
+    const s = Math.min(availW / 9.5, h / 7.6);
+    view = { cx: availW / 2, cy: h * (wide ? 0.62 : 0.66), s };
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    draw();
+  }
+
+  function project(x, y, z) {
+    const c = Math.cos(state.yaw), sn = Math.sin(state.yaw);
+    const xr = x * c - y * sn, yr = x * sn + y * c;
+    const up = z * Math.cos(state.pitch) + yr * Math.sin(state.pitch);
+    return { x: view.cx + view.s * xr, y: view.cy - view.s * up };
+  }
+  function unproject(sx, sy) {
+    const a = (sx - view.cx) / view.s;
+    const w = -(sy - view.cy) / view.s / Math.sin(state.pitch);
+    const c = Math.cos(state.yaw), sn = Math.sin(state.yaw);
+    return { u: a * c + w * sn, v: -a * sn + w * c };
+  }
+
+  const pts = (list) => list.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  const line = (id, p, q) => { const e = $(id); e.setAttribute("x1", p.x); e.setAttribute("y1", p.y); e.setAttribute("x2", q.x); e.setAttribute("y2", q.y); };
+  const dot = (id, p) => { const e = $(id); e.setAttribute("cx", p.x); e.setAttribute("cy", p.y); };
+  const place = (id, p, dx, dy) => { const e = $(id); e.setAttribute("x", p.x + dx); e.setAttribute("y", p.y + dy); };
+
+  function draw() {
+    const { u, v } = state;
+    $("plane").setAttribute("points", pts([project(-R, -R, 0), project(R, -R, 0), project(R, R, 0), project(-R, R, 0)]));
+    let g = "";
+    for (let k = -R + 1; k < R; k++) {
+      const a = project(k, -R, 0), b = project(k, R, 0), c = project(-R, k, 0), d = project(R, k, 0);
+      g += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><line x1="${c.x}" y1="${c.y}" x2="${d.x}" y2="${d.y}"/>`;
+    }
+    const grid = $("grid");
+    grid.innerHTML = g;
+    grid.setAttribute("stroke", "var(--grid)");
+    grid.setAttribute("stroke-width", "1");
+
+    const P = project(0, 0, 0), B = project(0, 0, H), Y = project(u, v, 0);
+    const r = Math.hypot(u, v), d = Math.hypot(H, r);
+    line("bp", B, P); line("by", B, Y); line("py", P, Y);
+    dot("pp", P); dot("bb", B); dot("yy", Y); dot("yhit", Y);
+
+    if (r > 0.35) {
+      const k = 0.4 / r;
+      $("ra").setAttribute("points", pts([project(u * k, v * k, 0), project(u * k, v * k, 0.4), project(0, 0, 0.4)]));
+      $("ra").style.opacity = 1;
+    } else {
+      $("ra").style.opacity = 0;
+    }
+
+    place("lab-b", B, -22, 5);
+    place("lab-p", P, -22, 20);
+    place("lab-y", Y, 14, 22);
+    place("lab-col", project(-R, R, 0), 8, 18);
+
+    $("m2").textContent = r.toFixed(2);
+    $("m3").textContent = d.toFixed(2);
+    $("eqv").textContent = `${(d * d).toFixed(2)} = 9.00 + ${(r * r).toFixed(2)}`;
+    const atP = r < 0.005;
+    $("status").innerHTML = atP
+      ? `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--green)"/><path d="M6 10.5l2.6 2.6L14 7.7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>y is at p. The extra term is 0, so this is the shortest distance possible.</span>`
+      : `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="var(--orange)" stroke-width="2"/><path d="M10 5.5v5.5M10 14v.5" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/></svg><span>y is not p. The extra ${(r * r).toFixed(2)} makes |b − y| longer than 3.00.</span>`;
+    $("su").value = u; $("sv").value = v;
+    $("ou").textContent = u.toFixed(2); $("ov").textContent = v.toFixed(2);
+  }
+
+  const clamp = (x) => Math.max(-R, Math.min(R, x));
+  function setY(u, v) {
+    state.u = clamp(u); state.v = clamp(v);
+    if (Math.hypot(state.u, state.v) < 0.12) { state.u = 0; state.v = 0; }
+    draw();
+  }
+
+  let anim = 0;
+  function animateTo(target) {
+    cancelAnimationFrame(anim);
+    const from = { ...state };
+    const keys = Object.keys(target);
+    if (reduceMotion) { Object.assign(state, target); draw(); return; }
+    const t0 = performance.now(), dur = 320;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      keys.forEach((key) => { state[key] = from[key] + (target[key] - from[key]) * e; });
+      draw();
+      if (k < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+
+  let mode = null, last = null;
+  function toLocal(e) {
+    const r = svg.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  svg.addEventListener("pointerdown", (e) => {
+    cancelAnimationFrame(anim);
+    mode = e.target.id === "yhit" || e.target.id === "yy" ? "y" : "orbit";
+    last = toLocal(e);
+    svg.setPointerCapture(e.pointerId);
+    if (mode === "orbit") svg.classList.add("orbiting");
+  });
+  svg.addEventListener("pointermove", (e) => {
+    if (!mode) return;
+    const p = toLocal(e);
+    if (mode === "y") {
+      const q = unproject(p.x, p.y);
+      setY(q.u, q.v);
+    } else {
+      state.yaw += (p.x - last.x) * 0.008;
+      state.pitch = Math.max(0.12, Math.min(1.45, state.pitch + (p.y - last.y) * 0.006));
+      draw();
+    }
+    last = p;
+  });
+  const end = () => { mode = null; svg.classList.remove("orbiting"); };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+
+  $("yhit").addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 1 : 0.25;
+    const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+    if (!moves[e.key]) return;
+    e.preventDefault();
+    setY(state.u + moves[e.key][0], state.v + moves[e.key][1]);
+  });
+  $("su").addEventListener("input", (e) => setY(+e.target.value, state.v));
+  $("sv").addEventListener("input", (e) => setY(state.u, +e.target.value));
+  $("snap").addEventListener("click", () => animateTo({ u: 0, v: 0 }));
+  $("reset").addEventListener("click", () => animateTo({ yaw: DEF.yaw, pitch: DEF.pitch }));
+
+  addEventListener("resize", layout);
+  layout();
+  window.__app = { state, setY, draw };
+})();
+</script>
+</body>
+</html>
