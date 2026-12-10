@@ -61,11 +61,7 @@ colv = lambda v: [[x] for x in v]
 
 t, y = [1, 2, 3], [63, 64, 83]
 pred = [60 + 5 * ti for ti in t]; res = [yi - pi for yi, pi in zip(y, pred)]
-for i in range(3):
-    row = f"{t[i]} {y[i]} {pred[i]} {res[i]} {abs(res[i])} {res[i] ** 2}".replace("-", "−")
-    check(1, f"Part 1 table row t={t[i]}: ŷ, e, |e|, e² = {pred[i]}, {res[i]}, {abs(res[i])}, {res[i] ** 2}", row in wskf, row)
-sums = f"Sum {sum(res)} {sum(map(abs, res))} {sum(r * r for r in res)}"
-check(1, "Part 1 sums: residuals 0, |e| 16, squares 104", sums in wskf, sums)
+check(1, "Part 4: Error for y = 60 + 5t is 4 + 36 + 64 = 104", sum(r * r for r in res) == 104 and "Error = 104 " in wskf)
 check(1, "Part 1 slopes between points are 1 and 19", "point 2: 1 " in wskf and "point 3: 19 " in wskf)
 A1 = [[1, 1], [1, 2], [1, 3]]
 check(1, "Q1b matrix A and b", bm(A1) in wsk and bm(colv(y)) in wsk)
@@ -79,7 +75,6 @@ check(1, "Walkthrough Aᵀb = (4, 12)", "=" + bm(colv(Atb)) in wsk, bm(colv(Atb)
 check(1, "Walkthrough x̂ = (2, 2)", r"\hat{\mathbf{x}}=" + bm(colv(xh)) in wsk, str(xh))
 check(1, "Walkthrough Ax̂ = (4, 0, 4) and ê = (1, −1, −1)", "-" + bm(colv(p)) + "=" + bm(colv(e)) in wsk, f"p={p}, e={e}")
 check(1, "Walkthrough check Aᵀê = 0", all(v == 0 for v in Ate) and "=" + bm(colv(Ate)) in wsk, str(Ate))
-check(1, "Walkthrough ‖ê‖² = 3 and Ax̂ = (4, 0, 4) in the blanks", "‖ê‖2 = 3 " in wskf and "(4, 0, 4)" in wskf)
 check(1, "Slides' walkthrough numbers agree (slides: AᵀA=[2 0;0 6], Aᵀb=(4,12), x̂=(2,2), e=(1,−1,−1))",
       AtA == [[2, 0], [0, 6]] and Atb == [4, 12] and xh == [2, 2] and e == [1, -1, -1])
 
@@ -108,9 +103,9 @@ slides = [  # (slide #, slide content, anchor phrase that must appear in the wor
     (1, "Title: Least Squares, Leo, Tyler, Shreyas", "Presented by Leo, Tyler & Shreyas"),
     (3, "Section: Introduction: History and Applications", "Part 0: Introduction - History and Applications"),
     (4, "Gauss and Legendre portraits", "published it first, in 1805"),
-    (5, "Applications: astronomy, GPS, trends", "Applications shown today"),
-    (6, "Hook: optimal human settings for a solid GPA", "optimal human settings to get a solid GPA"),
-    (7, "Part 0 Q1 Key Idea + 'Think' augmented matrix", "Key Idea (Q1)"),
+    (5, "Applications: astronomy, GPS, trends", "GPS navigation"),
+    (6, "Hook: optimal human settings for a solid GPA", "what habits lead to a solid GPA"),
+    (7, "Part 0 Q1 Key Idea + 'Think' augmented matrix", "Key Idea: How to find the next best solution"),
     (8, "Section: Foundational Concepts", "Part 1: Foundational Concepts"),
     (9, "Part 1 Q1a: points not collinear (plot of 3 points)", "Q1a. How can we write a linear equation for multiple points that are not collinear?"),
     (10, "Part 1 Q1b: y = C + Dt, Ax = b with A and b", "Q1b. We want a line"),
@@ -150,7 +145,20 @@ check(2, "Uses the slides' walkthrough A and b", bm(A) in ws and bm(colv(b)) in 
 check(2, "Uses the slides' 'Think' augmented matrix", r"0 & 0 & 0 & 1" in ws)
 check(2, "Uses the slides' sentence 'x̂ … as ___ as possible'", bool(re.search(r"makes e12 \+ e22 \+ e32 as _{3,} as possible", wsf)))
 check(2, "Uses the slides' recipe Step 1 AᵀA / Step 2 Aᵀb / Step 3 solve", all(s in wsf for s in ("Step 1:", "Step 2:", "Step 3:")))
-check(2, "Uses the slides' colour code (b black, Ax̂ blue, ê red dashed, Col(A) plane)", "Colour code (same as the slides)" in wsf)
+check(2, "Uses the slides' colour code (b black, Ax̂ blue, ê red dashed, Col(A) plane)", "Colour code:" in wsf)
+
+# requested edits (round 2)
+p0 = wsf[wsf.find("Part 0:"):wsf.find("Part 1:")]
+check(2, "Part 0 is text only: no blanks, no questions", "___" not in p0 and "?" not in p0.replace("doesn’t have a solution", ""), "")
+check(2, "Key Idea ends 'Instead we look for the x that makes Ax as close as possible.'", "Instead we look for the x that makes Ax as close as possible." in wsf)
+q1c = wsf[wsf.find("Q1c."):wsf.find("Part 2:")]
+check(2, "Q1c has no residual table", "predicted ŷ = 60" not in q1c and "absolute |e|" not in q1c and "Sum" not in q1c)
+p5 = ws[ws.find("Part 5:"):ws.find("Least Squares - Extensions")]
+check(2, "Part 5 Q1 A keeps the step labels but no work templates (students start from scratch)",
+      all(k in p5 for k in ("Step 1: Compute", "Step 2: Compute", "Step 3: Solve")) and "[IMG:" not in p5.split("Step 1: Compute")[1])
+check(2, "Q1 B and the check are open questions with no pre-filled steps", "show that ê is orthogonal to Col(A)" in wsf and "[IMG:" not in p5.split("Q1 B)")[1])
+check(2, "Summary guide titled just 'Summary Guide'", "\nSummary Guide\n" in ws and "at a Glance" not in ws)
+check(2, "No references to the slides anywhere in the worksheet or exit ticket", not re.search(r"\b[Ss]lides?\b", wsf + wskf + etf + etkf))
 
 # ------------------------------------------------------------------ Gate 3: L7 format
 d = Document(WS + ".docx")
@@ -247,7 +255,7 @@ for path in (WS, WSK, ET, ETK):
     b_ = clipped(path)
     check(5, f"{os.path.basename(path)}: no image wider than its cell/page", not b_, str(b_))
 
-leaks = ["Adrien-Marie Legendre published", "65 −2", "Sum 0 16 104", "orthogonal projection of b onto Col(A) :", "= 254", "Answer: (B)", "ATA: 3 × 3"]
+leaks = ["orthogonal projection of b onto Col(A) :", "= 254", "Answer: (B)", "ATA: 3 × 3"]
 check(5, "Student copies leak no answers", not any(k in wsf or k in etf for k in leaks), str([k for k in leaks if k in wsf or k in etf]))
 check(5, "Answer keys are marked as keys", "ANSWER KEY" in wskf and "ANSWER KEY" in etkf)
 check(5, "Every student blank is answered on the key (key has no bare ___ blanks outside name/score lines)",

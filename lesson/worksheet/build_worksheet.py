@@ -149,15 +149,10 @@ IMAGES = {
     "err2d": r"\text{Error}=\sum_{i=1}^{n}\left(y_i-\hat{y}_i\right)^2",
     # Part 5
     "q1": r"A=" + tex_mat(A5) + r",\qquad \mathbf{b}=" + tex_mat(col(b5)),
-    "s1": r"A^TA=" + tex_mat(A5.T) + tex_mat(A5) + "=" + tex_mat(np.zeros((2, 2)), blank=True, w=BLW),
     "s1_key": r"A^TA=" + tex_mat(A5.T) + tex_mat(A5) + "=" + tex_mat(AtA5),
-    "s2": r"A^T\mathbf{b}=" + tex_mat(A5.T) + tex_mat(col(b5)) + "=" + tex_mat(np.zeros((2, 1)), blank=True, w=BLW),
     "s2_key": r"A^T\mathbf{b}=" + tex_mat(A5.T) + tex_mat(col(b5)) + "=" + tex_mat(col(Atb5)),
-    "s3": r"\begin{bmatrix}\phantom{00}&\phantom{00}\\[2pt]\phantom{00}&\phantom{00}\end{bmatrix}\begin{bmatrix}\hat{x}_1\\[2pt]\hat{x}_2\end{bmatrix}=\begin{bmatrix}\phantom{000}\\[2pt]\phantom{000}\end{bmatrix}\quad\Longrightarrow\quad \hat{\mathbf{x}}=\begin{bmatrix}\phantom{000}\\[2pt]\phantom{000}\end{bmatrix}",
     "s3_key": tex_mat(AtA5) + r"\begin{bmatrix}\hat{x}_1\\[2pt]\hat{x}_2\end{bmatrix}=" + tex_mat(col(Atb5)) + r"\quad\Longrightarrow\quad \begin{aligned}2\hat{x}_1&=4\\ 6\hat{x}_2&=12\end{aligned}\quad\Longrightarrow\quad\hat{\mathbf{x}}=" + tex_mat(col(xh5)),
-    "s4": r"\hat{\mathbf{e}}=\mathbf{b}-A\hat{\mathbf{x}}=" + tex_mat(col(b5)) + "-" + tex_mat(A5) + tex_mat(np.zeros((2, 1)), blank=True) + "=" + tex_mat(col(b5)) + "-" + tex_mat(np.zeros((3, 1)), blank=True) + "=" + tex_mat(np.zeros((3, 1)), blank=True),
     "s4_key": r"\hat{\mathbf{e}}=\mathbf{b}-A\hat{\mathbf{x}}=" + tex_mat(col(b5)) + "-" + tex_mat(A5) + tex_mat(col(xh5)) + "=" + tex_mat(col(b5)) + "-" + tex_mat(col(p5)) + "=" + tex_mat(col(e5)),
-    "s5": r"A^T\hat{\mathbf{e}}=" + tex_mat(A5.T) + tex_mat(col(e5)) + "=" + tex_mat(np.zeros((2, 1)), blank=True, w=BLW),
     "s5_key": r"A^T\hat{\mathbf{e}}=" + tex_mat(A5.T) + tex_mat(col(e5)) + "=" + tex_mat(col(A5.T @ e5)),
     # Exit ticket
     "t3": r"A=" + tex_mat(TQ3_A) + r",\qquad \hat{\mathbf{e}}=" + tex_mat(col(TQ3_e)),
@@ -310,10 +305,9 @@ class Builder:
         if not self.key:
             p = self.doc.add_paragraph(); p.paragraph_format.space_after = Pt(pts); p.paragraph_format.line_spacing = 1
 
-    def part(self, title, slide=None):
+    def part(self, title):
         p = self.par("", before=12, after=4, keep_next=True)
         self._run(p, title, bold=True, size=11.5)
-        if slide: self._run(p, f"   (Slides: {slide})", size=8.5, color=COLORS["grey"])
 
     def sub(self, text, before=6):
         return self.par(text, before=before, after=3, keep_next=True, base={"bold": True})
@@ -451,7 +445,7 @@ def worksheet(B):
     B.header("Linear Algebra Masterclass - The Method of Least Squares (Chapter 6)",
              "Today we will learn how to find the “next best” solution to a system that has ~~no~~ solution. We start with a "
              "line of best fit through data, then generalize to any matrix using the Chapter 6 tools of column space, "
-             "orthogonality, and projection. Follow along with the slides and fill in each Part as we go. "
+             "orthogonality, and projection. Fill in each Part as we go. "
              "~~Presented by Leo, Tyler & Shreyas.~~")
 
     # Targets / vocab / big ideas table (same layout as the L7 handouts)
@@ -473,28 +467,25 @@ def worksheet(B):
     B.par("", after=2)
 
     # ---------------- Part 0
-    B.part("Part 0: Introduction - History and Applications", "Introduction, Key Idea · Part 0 Q1")
+    B.part("Part 0: Introduction - History and Applications")
     B.par("Around 1800, two mathematicians developed the method of least squares independently. "
-          "{{Adrien-Marie Legendre|24}} published it first, in 1805. {{Carl Friedrich Gauss|24}} published in 1809, but "
-          "said he had used it since 1795. In 1801 he used it to predict where the dwarf planet {{Ceres|12}} would "
+          "Adrien-Marie Legendre published it first, in 1805. Carl Friedrich Gauss published in 1809, but "
+          "said he had used it since 1795. In 1801 he used it to predict where the dwarf planet Ceres would "
           "reappear after astronomers lost track of it behind the Sun.")
-    B.par("Applications shown today:   1. Astronomy (planet and comet orbits)     2. {{GPS / navigation|22}}", after=1)
-    B.par("                                              3. {{Predicting trends (stocks, economics)|30}}")
-    B.par("**Hook:** ~~“What are the most optimal human settings to get a solid GPA?”~~  Which habit would you measure, "
-          "and why can’t one formula fit ~~every~~ student exactly?", after=2)
-    B.blank_lines(2, "Sample: hours of sleep or study time. Real data is noisy, so no single line passes through every point. "
-                     "We want the line that is “closest” to all of them.")
+    B.par("Least squares is used today in astronomy (planet and comet orbits), GPS navigation, and predicting trends "
+          "in areas like stocks and economics. Our running example asks what habits lead to a solid GPA: real data like "
+          "this is noisy, so no single line passes through every point, and we want the line that is “closest” to all of them.")
 
-    B.sub("Key Idea (Q1): How do we find the next best solution to a problem that doesn’t have a solution?")
+    B.sub("Key Idea: How to find the next best solution to a problem that doesn’t have a solution")
     p = B.par("**Think:**   ", align="center"); B.pic(p, "think", 0.8)
-    B.par("The last row says {{0|5}} = {{1|5}}, which is impossible, so the system is {{inconsistent|14}}. "
-          "In Chapter 6 language: $b$ is ~~not~~ in {{Col(A)|10}}, so ~~no~~ $x$ makes $Ax = b$. "
-          "Instead we look for the $x$ that makes $Ax$ as {{close to b|14}} as possible.")
+    B.par("The last row says 0 = 1, which is impossible, so the system is ~~inconsistent~~. "
+          "In Chapter 6 language: $b$ is ~~not~~ in $Col(A)$, so ~~no~~ $x$ makes $Ax = b$. "
+          "Instead we look for the $x$ that makes $Ax$ as close as possible.")
     B.watch("“No solution” does not mean “give up.” Real measurements always contain noise, so systems built from data "
             "(more equations than unknowns) are almost never consistent. Least squares is how we answer them anyway.")
 
     # ---------------- Part 1
-    B.part("Part 1: Foundational Concepts - The Line of Best Fit", "Foundational Concepts · Part 1 Q1a–1c")
+    B.part("Part 1: Foundational Concepts - The Line of Best Fit")
     B.sub("Q1a. How can we write a linear equation for multiple points that are not collinear?", before=2)
     t = B.table(1, 2, [3.45, TEXT_W - 3.45], border="FFFFFF")
     c0, c1 = t.rows[0].cells
@@ -519,24 +510,10 @@ def worksheet(B):
     t = B.table(1, 2, [3.45, TEXT_W - 3.45], border="FFFFFF")
     c0, c1 = t.rows[0].cells
     B.cell(c0, "@@fig_resid|fig_resid|0.88@@", align="center")
-    B.cell(c1, "The slides test the line $y = 60 + 5t$ (not the best line, just a guess).")
+    B.cell(c1, "Let’s test the line $y = 60 + 5t$ (not the best line, just a guess).")
     B.cell_par(c1, "A **residual** is the vertical miss:")
     B.cell_par(c1, "$e_i$ = actual $y_i$ − predicted $ŷ_i$", align="center")
-    B.cell_par(c1, "Fill in the table. Each orange segment on the graph is one residual.")
-    B.par("", after=2)
-
-    t = B.table(5, 6, [0.55, 1.0, 1.55, 1.3, 1.1, 1.4])
-    heads = ["$t$", "actual $y$", "predicted $ŷ = 60 + 5t$", "residual $e = y − ŷ$", "absolute $|e|$", "square $e^2$"]
-    for j, h in enumerate(heads):
-        B.cell(t.rows[0].cells[j], h, base={"bold": True}, align="center", size=9.5); B._shade(t.rows[0].cells[j], "F2F2F2")
-    for i in range(3):
-        vals = [str(gpa_t[i]), str(gpa_y[i]), "{{%s|6}}" % fmt(pred[i]), "{{%s|6}}" % fmt(resid[i]),
-                "{{%s|6}}" % fmt(abs(resid[i])), "{{%s|6}}" % fmt(resid[i] ** 2)]
-        for j, v in enumerate(vals): B.cell(t.rows[i + 1].cells[j], v, align="center")
-    B.cell(t.rows[4].cells[0], "**Sum**", align="center"); B._shade(t.rows[4].cells[0], "F2F2F2")
-    t.rows[4].cells[1].merge(t.rows[4].cells[2])
-    for j, v in ((3, SUM_R), (4, SUM_ABS), (5, SUM_SQ)):
-        B.cell(t.rows[4].cells[j], "{{%s|6}}" % fmt(v), align="center")
+    B.cell_par(c1, "Each orange segment on the graph is one residual.")
     B.par("", after=2)
 
     B.par("**Problem with adding residuals:** {{Positive and negative misses cancel. This line’s residuals add to 0, yet it misses every point.|70}}")
@@ -551,7 +528,7 @@ def worksheet(B):
               "So “smallest total squared error” means “shortest error vector.” Part 2 turns this into geometry.")
 
     # ---------------- Part 2
-    B.part("Part 2: Generalizing to Higher Dimensions", "Generalizing to More Dimensions · Q1–Q5")
+    B.part("Part 2: Generalizing to Higher Dimensions")
     B.par("**1. What can we define as “closeness”? What makes a vector “closer” than another?**", keep_next=True)
     B.par("We want to minimize  $‖b − Ax‖$  →  minimize  $‖b − Ax‖^2$.   Squaring {{removes the square root|24}}, which makes "
           "the math easier, and does not change which $x$ is best.", indent=0.15)
@@ -563,7 +540,7 @@ def worksheet(B):
     t = B.table(1, 2, [3.9, TEXT_W - 3.9], border="FFFFFF")
     c0, c1 = t.rows[0].cells
     B.cell(c0, "@@fig_proj|fig_proj|0.72@@", align="center")
-    B.cell(c1, "Colour code (same as the slides):")
+    B.cell(c1, "Colour code:")
     B.cell_par(c1, "$b$ (black): the target we can’t reach")
     B.cell_par(c1, f"<<blue:A{X_}>>: the closest point we ~~can~~ reach")
     B.cell_par(c1, f"<<red:ê = b − A{X_}>>: the error (shortest path)")
@@ -598,7 +575,7 @@ def worksheet(B):
               f"~~orthogonal complement~~ of $Col(A)$: column space, null space, transpose and orthogonality all meet here.")
 
     # ---------------- Part 3
-    B.part("Part 3: Activity - The Closest Point in Col(A)", "“Open up your laptops” · least-squares.vercel.app/#closest")
+    B.part("Part 3: Activity - The Closest Point in Col(A)")
     B.par("**Think-Pair-Share.** Open **least-squares.vercel.app/#closest**. The plane is $Col(A)$, $b$ floats above it, "
           "$p$ is the point directly below $b$, and the orange point $y$ is ~~any other~~ point in $Col(A)$. "
           "Use the sliders to put $y$ at each position and record the readouts.")
@@ -620,7 +597,7 @@ def worksheet(B):
           f"{{{{perpendicular|12}}}} to the plane $Col(A)$.")
 
     # ---------------- Part 4
-    B.part("Part 4: Key Takeaways", "Key Takeaways (2D) · Key Takeaways (General form)")
+    B.part("Part 4: Key Takeaways")
     B.sub("In 2D (fitting a line to data points):", before=2)
     p = B.par("", align="center"); B.pic(p, "err2d", 0.72)
     B.par("$y_i$ = {{the actual data value (each data point)|34}}      $ŷ_i$ = {{the value the line predicts at $t_i$|30}}")
@@ -642,31 +619,33 @@ def worksheet(B):
     B.par("", after=2)
 
     # ---------------- Part 5
-    B.part("Part 5: Problem Walkthrough (Hard)", "Problem Walkthrough · Q1 A–B")
+    B.part("Part 5: Problem Walkthrough (Hard)")
     B.par(f"**Q1 A)** Given the matrix $A$ and vector $b$ below, find the least-squares solution ${X_}$ to the inconsistent system $Ax = b$.", keep_next=True)
     p = B.par("", align="center"); B.pic(p, "q1", 0.8)
     rows = [("s1", "Step 1: Compute $A" + T_ + "A$"), ("s2", "Step 2: Compute $A" + T_ + "b$"),
             ("s3", f"Step 3: Solve $A{T_}A{X_} = A{T_}b$ for ${X_}$")]
     t = B.table(len(rows), 2, [1.45, TEXT_W - 1.45])
     for i, (img, lab) in enumerate(rows):
-        r = t.rows[i]; r.height = Pt(66); r.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
+        r = t.rows[i]; r.height = Pt(100); r.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
         for c in r.cells: c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
         B.cell(r.cells[0], lab)
-        B.cell(r.cells[1], f"@@{img}|{img}_key|0.72@@", align="center")
+        if B.key: B.cell(r.cells[1], f"@@{img}_key|{img}_key|0.72@@", align="center")
     B.par("", after=2)
     B.par(f"**Q1 B)** Identify the error vector $ê = b − A{X_}$.", keep_next=True)
-    p = B.par("", align="center"); B.md(p, "@@s4|s4_key|0.72@@")
-    B.par(f"**Check your answer** (self-assessment): is $ê$ really perpendicular to $Col(A)$?", keep_next=True)
-    p = B.par("", align="center"); B.md(p, "@@s5|s5_key|0.72@@")
-    B.par(f"Smallest possible squared error: $‖ê‖^2$ = {{{{{fmt(E5SQ)}|5}}}}.   Is $b$ in $Col(A)$? {{{{No, because ê ≠ 0|18}}}}   "
-          f"The closest point to $b$ in $Col(A)$ is $A{X_}$ = {{{{({', '.join(fmt(v) for v in p5)})|10}}}}.")
+    B.space(120)
+    if B.key: p = B.par("", align="center"); B.md(p, "@@s4_key|s4_key|0.72@@")
+    B.par(f"**Check your answer:** show that $ê$ is orthogonal to $Col(A)$.", keep_next=True)
+    B.space(90)
+    if B.key:
+        p = B.par("", align="center"); B.md(p, "@@s5_key|s5_key|0.72@@")
+        B.keyonly(f"Both entries are 0, so ê is perpendicular to each column of A, and therefore to every vector in Col(A).")
     B.watch(f"Keep $b − A{X_}$ in that order, and remember $A{X_}$ is a ~~vector~~ in $ℝ^3$ here, not the numbers in ${X_}$. "
             "If your check is not zero, recheck $A" + T_ + "b$ first: that is where most arithmetic slips happen.")
 
     extensions(B)
 
     # ---------------- Summary guide (last page, a take-away reference)
-    B.par("**Summary Guide - Least Squares at a Glance**", after=4, size=12, new_page=True)
+    B.par("**Summary Guide**", after=4, size=12, new_page=True)
     t = B.table(7, 2, [1.6, TEXT_W - 1.6])
     rows = [
         ("The problem", "$Ax = b$ has no solution when $b$ is not in $Col(A)$, e.g. more data points (equations) than unknowns."),
