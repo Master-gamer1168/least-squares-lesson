@@ -10,3 +10,4 @@ node_modules/
 .DS_Store
 hook.cache.json
 .waveform-cache/
+lesson/worksheet/img/

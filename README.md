@@ -18,6 +18,23 @@ The PDFs are built from `lesson/src/*.html`. To rebuild after editing: `sh lesso
 
 The slide deck is a Claude Slides artifact, kept separately.
 
+## Participant worksheet (`lesson/worksheet/`)
+
+Matches the current slide deck section by section and uses the format of the class handouts (U4 L7 Day 2).
+
+| File | What it is |
+|---|---|
+| `Least-Squares-Worksheet.pdf` / `.docx` | 8-page participant worksheet: Parts 0–5 matching the slides, extensions, and a summary guide on the last page |
+| `Least-Squares-Worksheet-Answer-Key.pdf` / `.docx` | Same pages with every blank filled in (answers in purple) |
+| `Least-Squares-Exit-Ticket.pdf` / `.docx` | 5-minute, 4-question check for understanding (the "Quiz Time!" slide) |
+| `Least-Squares-Exit-Ticket-Answer-Key.pdf` / `.docx` | Worked answers, points, and a debrief tally sheet |
+| `STANDARDS-CHECK.md` | Results of the gated checks: math, slide alignment, L7 format, rubric standards, render quality |
+| `SLIDE-FIXES.md` | Slide edits so the deck matches the worksheet (accuracy fixes, typos, Part/Q labels) |
+
+The `.docx` files open in Word or import into Google Docs. To rebuild after editing `build_worksheet.py`:
+`cd lesson/worksheet && npm install && python3 build_worksheet.py && python3 check_standards.py`
+(needs python-docx, numpy, LibreOffice and the Open Sans font). `check_standards.py` exits non-zero if any check fails.
+
 ## Videos
 
 | Folder | Video |

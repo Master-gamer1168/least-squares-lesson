@@ -1,0 +1,6 @@
+{
+  "name": "least-squares-worksheet-build",
+  "private": true,
+  "description": "Renders the worksheet's matrices with KaTeX (see build_worksheet.py)",
+  "dependencies": { "katex": "^0.16.22" }
+}
